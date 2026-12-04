@@ -1,0 +1,136 @@
+
+<%- include('partials/head') %>
+
+<a href="/activities">All activities</a>
+
+<h1><%= exercise.title %></h1>
+
+<p>
+  <%= exercise.rounds %> rounds ·
+  <%= Math.floor(exercise.totalSeconds / 60) %> min
+  <%= exercise.totalSeconds % 60 %> sec
+</p>
+
+<div id="practice"
+     data-url="<%= practiceUrl %>"
+     data-csrf="<%= csrfToken %>"
+     data-rounds="<%= exercise.rounds %>"
+     data-seconds-per-round="<%= exercise.secondsPerRound %>"
+     data-phases="<%= JSON.stringify(exercise.phases) %>">
+
+  <noscript>
+    <p>Turn on JavaScript to use the breathing timer.</p>
+  </noscript>
+
+  <!-- Step 1: Initial tension rating -->
+  <section id="before-step">
+
+    <h2>Get comfortable</h2>
+
+    <p>
+      Sit back or lie down. Rest a hand on your belly
+      if it helps you feel your breathing.
+      Keep the pace comfortable and stop anytime.
+    </p>
+
+    <ul>
+      <% exercise.phases.forEach((phase) => { %>
+        <li>
+          <%= phase.label %> for <%= phase.seconds %> seconds.
+        </li>
+      <% }) %>
+    </ul>
+
+    <form id="before-form">
+
+      <%- include('partials/tension', { tensionLabels }) %>
+
+      <button id="begin-button" type="submit" disabled>
+        Begin breathing
+      </button>
+
+    </form>
+
+  </section>
+
+  <!-- Step 2: Interactive breathing activity -->
+  <section id="timer-step" aria-label="Breathing timer" hidden>
+
+    <p id="round-label"></p>
+
+    <h2 id="phase-label"
+        tabindex="-1"
+        aria-live="polite">
+    </h2>
+
+    <p id="phase-cue"></p>
+
+    <!-- Animated breathing orb -->
+    <div class="breathing-visual">
+
+      <div id="breathing-orb"
+           class="breathing-orb"
+           aria-hidden="true">
+      </div>
+
+      <div class="orb-countdown">
+
+        <span id="phase-seconds"></span>
+
+        <span class="countdown-label">
+          seconds
+        </span>
+
+      </div>
+
+    </div>
+
+    <button id="stop-button" type="button">
+      Stop
+    </button>
+
+  </section>
+
+  <!-- Step 3: Final tension rating -->
+  <section id="after-step" hidden>
+
+    <h2 id="after-title" tabindex="-1">
+      Practice complete
+    </h2>
+
+    <form id="after-form">
+
+      <%- include('partials/tension', { tensionLabels }) %>
+
+      <button type="submit">
+        Save session
+      </button>
+
+    </form>
+
+  </section>
+
+  <!-- Error and status messages -->
+  <p class="error"
+     id="practice-error"
+     role="alert"
+     hidden>
+  </p>
+
+  <p id="practice-status"
+     role="status"
+     hidden>
+  </p>
+
+</div>
+
+<p>
+  Based on the
+  <a href="https://www.therapistaid.com/therapy-worksheet/deep-breathing-worksheet">
+    Deep Breathing worksheet from Therapist Aid
+  </a>.
+</p>
+
+<script src="/js/breathing.js" defer></script>
+
+<%- include('partials/foot') %>

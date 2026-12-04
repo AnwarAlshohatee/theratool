@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<%# Use one form for both pages. Sign-up needs a name as well. %>
+<% const signup = mode === 'signup'; %>
+<h1><%= signup ? 'Create an account' : 'Log in' %></h1>
+
+<% if (error) { %>
+  <p class="error" role="alert"><%= error %></p>
+<% } %>
+
+<form action="/<%= mode %>" method="post">
+  <%# The server checks this hidden value to make sure the form came from this app. %>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (signup) { %>
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" value="<%= values.name || '' %>" autocomplete="name" maxlength="60" required>
+    </div>
+  <% } %>
+  <div class="field">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="<%= values.email || '' %>" autocomplete="username" maxlength="254" required>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="<%= signup ? 'new-password' : 'current-password' %>" <% if (signup) { %>minlength="8" aria-describedby="password-hint"<% } %> required>
+    <% if (signup) { %><div id="password-hint">Use at least 8 characters.</div><% } %>
+  </div>
+  <button type="submit"><%= signup ? 'Sign up' : 'Log in' %></button>
+</form>
+<%- include('partials/foot') %>

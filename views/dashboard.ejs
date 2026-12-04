@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<h1>Dashboard</h1>
+<% if (saved) { %>
+  <p role="status">Breathing session saved.</p>
+<% } %>
+
+<h2>Your profile</h2>
+<p><%= user.name %><br><%= user.email %></p>
+<p>Completed sessions: <strong class="session-count"><%= total %></strong></p>
+
+<h2>Recent sessions</h2>
+<% if (!sessions.length) { %>
+  <p>Your first completed session will show up here.</p>
+<% } else { %>
+  <ul class="entries">
+    <% sessions.forEach((session) => { %>
+      <li class="session-row">
+        <h3><%= session.activity %></h3>
+        <p><time datetime="<%= session.completedAt.toISOString() %>"><%= session.completedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) %></time> · <%= Math.floor(session.durationSeconds / 60) %>m <%= session.durationSeconds % 60 %>s</p>
+        <p>Before: <%= tensionLabels[session.tensionBefore - 1] %></p>
+        <p>After: <%= tensionLabels[session.tensionAfter - 1] %></p>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+<p><a href="/activities">Browse activities</a></p>
+<script src="/js/dashboard.js" defer></script>
+<%- include('partials/foot') %>

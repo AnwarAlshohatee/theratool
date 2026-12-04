@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<h1><%= title %></h1>
+<p><%= message %></p>
+<% if (user) { %>
+  <p><a href="/">Go home</a></p>
+<% } else { %>
+  <p><a href="/login">Log in</a></p>
+<% } %>
+<%- include('partials/foot') %>
