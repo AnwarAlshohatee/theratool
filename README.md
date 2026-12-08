@@ -5,7 +5,7 @@ TheraTool is an interactive therapy platform designed to help clients practice t
 
 The goal of TheraTool is to bridge the gap between therapy sessions by transforming traditional therapeutic exercises into guided, interactive digital experiences and eventually enabling clients to share their progress with their therapists.
 
-[View Live Site](https://your-live-site-url.com)
+[View Live Site](https://theratool.onrender.com)
 
 ## Motivation
 
