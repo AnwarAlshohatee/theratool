@@ -12,6 +12,11 @@ const activities = [
     title: exercise.title,
     description: 'Follow a breathing timer and rate your tension before and after.',
     url: practiceUrl
+  },
+  {
+    title: 'Reframe',
+    description: 'Explore difficult thoughts and develop a more balanced perspective.',
+    url: '/activities/reframe'
   }
 ];
 
@@ -32,6 +37,9 @@ router.get('/', requireLogin, (req, res) => res.render('home', { title: 'Home' }
 router.get('/activities', requireLogin, (req, res) => res.render('activities', { title: 'Activities', activities }));
 router.get(practiceUrl, requireLogin, (req, res) => {
   res.render('breathing', { title: exercise.title, exercise, tensionLabels, practiceUrl });
+});
+router.get('/activities/reframe', requireLogin, (req, res) => {
+  res.render('reframe', { title: 'Reframe' });
 });
 
 // Start the timer on the server and remember the first rating for this login.

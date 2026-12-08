@@ -81,7 +81,12 @@ async function start() {
   }));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
-    console.error(error.name, error.code || error.status || '');
+    // Print detailed errors in the terminal during development.
+    if (!production) {
+      console.error(error.stack);
+    } else {
+      console.error(error.name, error.code || error.status || '');
+    }
     const status = error.status >= 400 && error.status < 500 ? error.status : 500;
     const message = status === 500 ? 'Please try again in a moment.' : 'Please check your input and try again.';
     if (req.is('application/json')) return res.status(status).json({ error: message });

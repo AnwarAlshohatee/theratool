@@ -1,0 +1,346 @@
+<%- include('partials/head') %>
+
+<a href="/activities">All Activities</a>
+
+<h1>Reframe</h1>
+
+<p>A different perspective</p>
+
+<section id="reframe-intro">
+
+  <h2>Let's explore your thoughts</h2>
+
+  <p>
+    Sometimes our thoughts can make a difficult situation
+    feel even more overwhelming.
+  </p>
+
+  <p>
+    This activity will help you explore a difficult thought,
+    examine the evidence, and find a more balanced perspective.
+  </p>
+
+  <h3>What we'll work through</h3>
+
+  <ol>
+    <li>Check in with your emotions</li>
+    <li>Identify a difficult thought</li>
+    <li>Recognize thinking patterns</li>
+    <li>Examine the evidence</li>
+    <li>Develop a more balanced thought</li>
+    <li>Reflect on how you feel</li>
+  </ol>
+
+  <p>Estimated time: 3–5 minutes</p>
+
+  <button id="begin-button" type="button">
+    Begin activity
+  </button>
+
+</section>
+
+
+<!-- The activity stays hidden until the client clicks Begin -->
+<form id="reframe-form" hidden novalidate>
+
+  <!-- Activity progress -->
+  <p id="progress-text">Step 1 of 6</p>
+
+  <progress id="activity-progress" value="1" max="6"
+    aria-label="Activity progress">
+  </progress>
+
+  <!-- STEP 1: Emotional check-in -->
+  <section data-step="0">
+
+    <h2 tabindex="-1">How are you feeling?</h2>
+
+    <p>Take a moment to identify what you are experiencing.</p>
+
+    <label for="emotion">Choose an emotion:</label>
+
+    <select id="emotion" name="emotion" required>
+      <option value="">Select an emotion</option>
+      <option value="anxious">Anxious</option>
+      <option value="sad">Sad</option>
+      <option value="angry">Angry</option>
+      <option value="overwhelmed">Overwhelmed</option>
+      <option value="disappointed">Disappointed</option>
+      <option value="frustrated">Frustrated</option>
+      <option value="other">Other</option>
+    </select>
+
+    <p>
+      <label for="intensity-before">
+        How intense is this feeling?
+      </label>
+    </p>
+
+    <input
+      type="range"
+      id="intensity-before"
+      name="intensityBefore"
+      min="0"
+      max="10"
+      value="5"
+    >
+
+    <output id="before-value" for="intensity-before">
+      5
+    </output>/10
+
+    <p>0 = Not intense | 10 = Extremely intense</p>
+
+  </section>
+
+
+  <!-- STEP 2: Identify the thought -->
+  <section data-step="1" hidden>
+
+    <h2 tabindex="-1">What happened?</h2>
+
+    <p>Describe the situation that brought up this feeling.</p>
+
+    <label for="situation">The situation</label>
+
+    <textarea
+      id="situation"
+      name="situation"
+      rows="4"
+      maxlength="300"
+      placeholder="What happened?"
+      required
+    ></textarea>
+
+    <p>
+      <label for="original-thought">
+        What thought came to mind?
+      </label>
+    </p>
+
+    <textarea
+      id="original-thought"
+      name="originalThought"
+      rows="4"
+      maxlength="300"
+      placeholder="What were you telling yourself?"
+      required
+    ></textarea>
+
+  </section>
+
+
+  <!-- STEP 3: Recognize thinking patterns -->
+  <section data-step="2" hidden>
+
+    <h2 tabindex="-1">Notice your thinking patterns</h2>
+
+    <p>Select any patterns that might apply to your thought.</p>
+
+    <fieldset>
+
+      <legend>Thinking patterns</legend>
+
+      <p>
+        <label>
+          <input type="checkbox" name="patterns"
+            value="all-or-nothing">
+          <strong>All-or-nothing thinking</strong>
+        </label>
+      </p>
+
+      <p>Seeing things as complete success or complete failure.</p>
+
+      <p>
+        <label>
+          <input type="checkbox" name="patterns"
+            value="catastrophizing">
+          <strong>Catastrophizing</strong>
+        </label>
+      </p>
+
+      <p>Expecting the worst possible outcome.</p>
+
+      <p>
+        <label>
+          <input type="checkbox" name="patterns"
+            value="mind-reading">
+          <strong>Mind reading</strong>
+        </label>
+      </p>
+
+      <p>Assuming you know what others are thinking.</p>
+
+      <p>
+        <label>
+          <input type="checkbox" name="patterns"
+            value="overgeneralization">
+          <strong>Overgeneralization</strong>
+        </label>
+      </p>
+
+      <p>Thinking one experience will always happen again.</p>
+
+      <p>
+        <label>
+          <input type="checkbox" name="patterns"
+            value="fortune-telling">
+          <strong>Fortune telling</strong>
+        </label>
+      </p>
+
+      <p>Assuming you already know what will happen.</p>
+
+    </fieldset>
+
+    <p>It's okay if none of these apply.</p>
+
+  </section>
+
+
+  <!-- STEP 4: Examine the evidence -->
+  <section data-step="3" hidden>
+
+    <h2 tabindex="-1">Let's examine the evidence</h2>
+
+    <p>Your original thought:</p>
+
+    <blockquote id="thought-display"></blockquote>
+
+    <label for="evidence-for">
+      What facts support this thought?
+    </label>
+
+    <textarea
+      id="evidence-for"
+      name="evidenceFor"
+      rows="4"
+      maxlength="300"
+      placeholder="What makes this thought seem true?"
+    ></textarea>
+
+    <p>
+      <label for="evidence-against">
+        What facts challenge this thought?
+      </label>
+    </p>
+
+    <textarea
+      id="evidence-against"
+      name="evidenceAgainst"
+      rows="4"
+      maxlength="300"
+      placeholder="Is there evidence you might be overlooking?"
+    ></textarea>
+
+  </section>
+
+
+  <!-- STEP 5: Develop a balanced thought -->
+  <section data-step="4" hidden>
+
+    <h2 tabindex="-1">Find a different perspective</h2>
+
+    <p>Consider these questions:</p>
+
+    <ul>
+      <li>What would you say to a friend in this situation?</li>
+      <li>Is there another possible explanation?</li>
+      <li>Are you being fair to yourself?</li>
+    </ul>
+
+    <label for="reframed-thought">
+      Write a kinder, more realistic thought.
+    </label>
+
+    <textarea
+      id="reframed-thought"
+      name="reframedThought"
+      rows="4"
+      maxlength="300"
+      placeholder="A more balanced way to think about this is..."
+      required
+    ></textarea>
+
+    <p>Your new thought doesn't have to be positive.
+      It just needs to be realistic and fair.</p>
+
+  </section>
+
+
+  <!-- STEP 6: Emotional check-in after reframing -->
+  <section data-step="5" hidden>
+
+    <h2 tabindex="-1">How are you feeling now?</h2>
+
+    <p>Your original emotional intensity was:</p>
+
+    <strong id="original-rating"></strong>
+
+    <p>
+      <label for="intensity-after">
+        Rate the intensity of that same emotion now.
+      </label>
+    </p>
+
+    <input
+      type="range"
+      id="intensity-after"
+      name="intensityAfter"
+      min="0"
+      max="10"
+      value="5"
+    >
+
+    <output id="after-value" for="intensity-after">
+      5
+    </output>/10
+
+    <p>It's okay if your feelings haven't changed.</p>
+
+  </section>
+
+
+  <!-- Navigation buttons shared by every step -->
+  <button id="back-button" type="button" hidden>
+    Back
+  </button>
+
+  <button id="next-button" type="button">
+    Continue
+  </button>
+
+</form>
+
+
+<!-- Display the results after the activity is finished -->
+<section id="reframe-summary" hidden>
+
+  <h2 id="summary-heading" tabindex="-1">
+    Reflection complete
+  </h2>
+
+  <p>Take a moment to review your reflection.</p>
+
+  <h3>Original thought</h3>
+  <p id="summary-original"></p>
+
+  <h3>Balanced thought</h3>
+  <p id="summary-reframe"></p>
+
+  <h3>Emotional intensity</h3>
+
+  <p>Before: <span id="summary-before"></span>/10</p>
+  <p>After: <span id="summary-after"></span>/10</p>
+
+  <p id="summary-change"></p>
+
+  <p>Your reflection has not been saved yet.</p>
+
+</section>
+
+<!-- Load the JavaScript that controls this activity -->
+<script src="/js/reframe.js" defer></script>
+
+
+<%- include('partials/foot') %>
