@@ -1,346 +1,226 @@
 <%- include('partials/head') %>
-
-<a href="/activities">All Activities</a>
-
-<h1>Reframe</h1>
-
-<p>A different perspective</p>
-
-<section id="reframe-intro">
-
-  <h2>Let's explore your thoughts</h2>
-
-  <p>
-    Sometimes our thoughts can make a difficult situation
-    feel even more overwhelming.
-  </p>
-
-  <p>
-    This activity will help you explore a difficult thought,
-    examine the evidence, and find a more balanced perspective.
-  </p>
-
-  <h3>What we'll work through</h3>
-
-  <ol>
-    <li>Check in with your emotions</li>
-    <li>Identify a difficult thought</li>
-    <li>Recognize thinking patterns</li>
-    <li>Examine the evidence</li>
-    <li>Develop a more balanced thought</li>
-    <li>Reflect on how you feel</li>
-  </ol>
-
-  <p>Estimated time: 3–5 minutes</p>
-
-  <button id="begin-button" type="button">
-    Begin activity
-  </button>
-
-</section>
-
-
-<!-- The activity stays hidden until the client clicks Begin -->
-<form id="reframe-form" hidden novalidate>
-
-  <!-- Activity progress -->
-  <p id="progress-text">Step 1 of 6</p>
-
-  <progress id="activity-progress" value="1" max="6"
-    aria-label="Activity progress">
-  </progress>
-
-  <!-- STEP 1: Emotional check-in -->
-  <section data-step="0">
-
-    <h2 tabindex="-1">How are you feeling?</h2>
-
-    <p>Take a moment to identify what you are experiencing.</p>
-
-    <label for="emotion">Choose an emotion:</label>
-
-    <select id="emotion" name="emotion" required>
-      <option value="">Select an emotion</option>
-      <option value="anxious">Anxious</option>
-      <option value="sad">Sad</option>
-      <option value="angry">Angry</option>
-      <option value="overwhelmed">Overwhelmed</option>
-      <option value="disappointed">Disappointed</option>
-      <option value="frustrated">Frustrated</option>
-      <option value="other">Other</option>
-    </select>
-
-    <p>
-      <label for="intensity-before">
-        How intense is this feeling?
-      </label>
-    </p>
-
-    <input
-      type="range"
-      id="intensity-before"
-      name="intensityBefore"
-      min="0"
-      max="10"
-      value="5"
-    >
-
-    <output id="before-value" for="intensity-before">
-      5
-    </output>/10
-
-    <p>0 = Not intense | 10 = Extremely intense</p>
-
-  </section>
-
-
-  <!-- STEP 2: Identify the thought -->
-  <section data-step="1" hidden>
-
-    <h2 tabindex="-1">What happened?</h2>
-
-    <p>Describe the situation that brought up this feeling.</p>
-
-    <label for="situation">The situation</label>
-
-    <textarea
-      id="situation"
-      name="situation"
-      rows="4"
-      maxlength="300"
-      placeholder="What happened?"
-      required
-    ></textarea>
-
-    <p>
-      <label for="original-thought">
-        What thought came to mind?
-      </label>
-    </p>
-
-    <textarea
-      id="original-thought"
-      name="originalThought"
-      rows="4"
-      maxlength="300"
-      placeholder="What were you telling yourself?"
-      required
-    ></textarea>
-
-  </section>
-
-
-  <!-- STEP 3: Recognize thinking patterns -->
-  <section data-step="2" hidden>
-
-    <h2 tabindex="-1">Notice your thinking patterns</h2>
-
-    <p>Select any patterns that might apply to your thought.</p>
-
-    <fieldset>
-
-      <legend>Thinking patterns</legend>
-
-      <p>
-        <label>
-          <input type="checkbox" name="patterns"
-            value="all-or-nothing">
-          <strong>All-or-nothing thinking</strong>
-        </label>
-      </p>
-
-      <p>Seeing things as complete success or complete failure.</p>
-
-      <p>
-        <label>
-          <input type="checkbox" name="patterns"
-            value="catastrophizing">
-          <strong>Catastrophizing</strong>
-        </label>
-      </p>
-
-      <p>Expecting the worst possible outcome.</p>
-
-      <p>
-        <label>
-          <input type="checkbox" name="patterns"
-            value="mind-reading">
-          <strong>Mind reading</strong>
-        </label>
-      </p>
-
-      <p>Assuming you know what others are thinking.</p>
-
-      <p>
-        <label>
-          <input type="checkbox" name="patterns"
-            value="overgeneralization">
-          <strong>Overgeneralization</strong>
-        </label>
-      </p>
-
-      <p>Thinking one experience will always happen again.</p>
-
-      <p>
-        <label>
-          <input type="checkbox" name="patterns"
-            value="fortune-telling">
-          <strong>Fortune telling</strong>
-        </label>
-      </p>
-
-      <p>Assuming you already know what will happen.</p>
-
-    </fieldset>
-
-    <p>It's okay if none of these apply.</p>
-
-  </section>
-
-
-  <!-- STEP 4: Examine the evidence -->
-  <section data-step="3" hidden>
-
-    <h2 tabindex="-1">Let's examine the evidence</h2>
-
-    <p>Your original thought:</p>
-
-    <blockquote id="thought-display"></blockquote>
-
-    <label for="evidence-for">
-      What facts support this thought?
-    </label>
-
-    <textarea
-      id="evidence-for"
-      name="evidenceFor"
-      rows="4"
-      maxlength="300"
-      placeholder="What makes this thought seem true?"
-    ></textarea>
-
-    <p>
-      <label for="evidence-against">
-        What facts challenge this thought?
-      </label>
-    </p>
-
-    <textarea
-      id="evidence-against"
-      name="evidenceAgainst"
-      rows="4"
-      maxlength="300"
-      placeholder="Is there evidence you might be overlooking?"
-    ></textarea>
-
-  </section>
-
-
-  <!-- STEP 5: Develop a balanced thought -->
-  <section data-step="4" hidden>
-
-    <h2 tabindex="-1">Find a different perspective</h2>
-
-    <p>Consider these questions:</p>
-
-    <ul>
-      <li>What would you say to a friend in this situation?</li>
-      <li>Is there another possible explanation?</li>
-      <li>Are you being fair to yourself?</li>
-    </ul>
-
-    <label for="reframed-thought">
-      Write a kinder, more realistic thought.
-    </label>
-
-    <textarea
-      id="reframed-thought"
-      name="reframedThought"
-      rows="4"
-      maxlength="300"
-      placeholder="A more balanced way to think about this is..."
-      required
-    ></textarea>
-
-    <p>Your new thought doesn't have to be positive.
-      It just needs to be realistic and fair.</p>
-
-  </section>
-
-
-  <!-- STEP 6: Emotional check-in after reframing -->
-  <section data-step="5" hidden>
-
-    <h2 tabindex="-1">How are you feeling now?</h2>
-
-    <p>Your original emotional intensity was:</p>
-
-    <strong id="original-rating"></strong>
-
-    <p>
-      <label for="intensity-after">
-        Rate the intensity of that same emotion now.
-      </label>
-    </p>
-
-    <input
-      type="range"
-      id="intensity-after"
-      name="intensityAfter"
-      min="0"
-      max="10"
-      value="5"
-    >
-
-    <output id="after-value" for="intensity-after">
-      5
-    </output>/10
-
-    <p>It's okay if your feelings haven't changed.</p>
-
-  </section>
-
-
-  <!-- Navigation buttons shared by every step -->
-  <button id="back-button" type="button" hidden>
-    Back
-  </button>
-
-  <button id="next-button" type="button">
-    Continue
-  </button>
-
-</form>
-
-
-<!-- Display the results after the activity is finished -->
-<section id="reframe-summary" hidden>
-
-  <h2 id="summary-heading" tabindex="-1">
-    Reflection complete
-  </h2>
-
-  <p>Take a moment to review your reflection.</p>
-
-  <h3>Original thought</h3>
-  <p id="summary-original"></p>
-
-  <h3>Balanced thought</h3>
-  <p id="summary-reframe"></p>
-
-  <h3>Emotional intensity</h3>
-
-  <p>Before: <span id="summary-before"></span>/10</p>
-  <p>After: <span id="summary-after"></span>/10</p>
-
-  <p id="summary-change"></p>
-
-  <p>Your reflection has not been saved yet.</p>
-
-</section>
-
-<!-- Load the JavaScript that controls this activity -->
+<%
+  const stepTitles = ['Feelings', 'The thought', 'Patterns', 'Evidence', 'New perspective', 'Check in'];
+  const textareaClass = 'mt-3 block w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-base placeholder:text-moss/70 focus:border-forest';
+  const labelClass = 'text-base font-bold text-forest sm:text-lg';
+%>
+
+<div class="bg-ivory">
+  <div class="container-page max-w-3xl pb-16 pt-8 md:pb-24 md:pt-12">
+    <a href="/toolkit" class="inline-flex items-center gap-1.5 text-sm font-semibold text-leaf hover:underline">
+      <%- icon('arrow-left', 'size-4') %> Back to toolkit
+    </a>
+
+    <header class="mt-6 flex items-start gap-4">
+      <span class="icon-chip size-12 bg-sand text-clay"><%- icon('brain', 'size-6') %></span>
+      <div>
+        <h1 class="text-3xl font-extrabold sm:text-4xl"><%= reframe.title %></h1>
+        <p class="mt-1 text-moss">A different perspective · 3–5 minutes</p>
+      </div>
+    </header>
+
+    <div id="reframe" class="mt-8" data-url="<%= basePath %>" data-csrf="<%= csrfToken %>">
+      <noscript><p class="card p-5">Turn on JavaScript to use this activity.</p></noscript>
+
+      <%# Introduction. %>
+      <section id="reframe-intro" aria-labelledby="intro-title" class="card overflow-hidden">
+        <img src="/images/illustration-reframing-480.webp"
+             srcset="/images/illustration-reframing-480.webp 480w, /images/illustration-reframing-960.webp 960w"
+             sizes="(min-width: 768px) 720px, 100vw" width="960" height="715"
+             alt="" class="aspect-[16/7] w-full bg-white object-cover object-[center_25%]">
+        <div class="p-6 sm:p-8">
+          <h2 id="intro-title" class="text-2xl sm:text-3xl">Let's explore your thoughts</h2>
+          <p class="mt-3 text-moss">
+            Sometimes our thoughts can make a difficult situation feel even more overwhelming. This activity helps
+            you look at one difficult thought, weigh up the evidence, and find a more balanced way to see it.
+          </p>
+          <h3 class="mt-8 text-sm font-semibold uppercase tracking-[0.12em] text-moss">What we'll work through</h3>
+          <ol role="list" class="mt-4 grid gap-3 sm:grid-cols-2">
+            <% ['Check in with your emotions', 'Identify a difficult thought', 'Recognize thinking patterns', 'Examine the evidence', 'Develop a more balanced thought', 'Reflect on how you feel'].forEach((item, index) => { %>
+              <li class="flex items-center gap-3 rounded-xl bg-ivory px-4 py-3 font-medium">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-bold text-lime"><%= index + 1 %></span>
+                <%= item %>
+              </li>
+            <% }) %>
+          </ol>
+          <button id="begin-button" type="button" class="btn btn-primary mt-8 w-full sm:w-auto" disabled>
+            Begin activity <%- icon('arrow-right', 'size-5') %>
+          </button>
+        </div>
+      </section>
+
+      <%# The worksheet stays hidden until the user clicks Begin. %>
+      <form id="reframe-form" hidden novalidate>
+        <div class="mb-6">
+          <p id="progress-text" class="text-sm font-semibold text-moss" aria-live="polite">Step 1 of 6</p>
+          <ol id="reframe-steps" aria-hidden="true" class="mt-2 grid grid-cols-6 gap-1.5">
+            <% stepTitles.forEach((title, index) => { %>
+              <li class="h-1.5 rounded-full bg-forest/15 transition-colors data-done:bg-leaf data-current:bg-forest" <% if (!index) { %>data-current<% } %>></li>
+            <% }) %>
+          </ol>
+        </div>
+
+        <div class="card px-4 py-6 sm:p-8">
+          <section data-step="0" data-title="<%= stepTitles[0] %>">
+            <h2 tabindex="-1" class="text-2xl sm:text-3xl">How are you feeling?</h2>
+            <p class="mt-2 text-moss">Take a moment to identify what you are experiencing.</p>
+            <fieldset class="mt-8">
+              <legend class="<%= labelClass %>">Choose the emotion that fits best</legend>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <% reframe.emotions.forEach((emotion) => { %>
+                  <label class="relative">
+                    <input type="radio" name="emotion" value="<%= emotion.value %>" required class="peer absolute inset-0 size-full cursor-pointer opacity-0">
+                    <span class="pointer-events-none inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-white px-4 py-2 text-sm font-semibold transition-colors peer-hover:border-forest/50 peer-checked:border-forest peer-checked:bg-lime peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-leaf [&_svg]:hidden peer-checked:[&_svg]:block">
+                      <%- icon('check', 'size-4') %><%= emotion.label %>
+                    </span>
+                  </label>
+                <% }) %>
+              </div>
+            </fieldset>
+            <div class="mt-8">
+              <%- include('partials/rating', {
+                name: 'intensityBefore', id: 'intensity-before', question: 'How intense is this feeling?',
+                low: 'Not intense', high: 'Extremely intense', min: reframe.intensity.min, max: reframe.intensity.max
+              }) %>
+            </div>
+          </section>
+
+          <section data-step="1" data-title="<%= stepTitles[1] %>" hidden>
+            <h2 tabindex="-1" class="text-2xl sm:text-3xl">What happened?</h2>
+            <div class="mt-8">
+              <label for="situation" class="<%= labelClass %>">Describe the situation that brought up this feeling.</label>
+              <textarea id="situation" name="situation" rows="4" maxlength="<%= reframe.textMaxLength %>" placeholder="What happened?" required class="<%= textareaClass %>"></textarea>
+            </div>
+            <div class="mt-8">
+              <label for="original-thought" class="<%= labelClass %>">What thought came to mind?</label>
+              <textarea id="original-thought" name="originalThought" rows="4" maxlength="<%= reframe.textMaxLength %>" placeholder="What were you telling yourself?" required class="<%= textareaClass %>"></textarea>
+            </div>
+          </section>
+
+          <section data-step="2" data-title="<%= stepTitles[2] %>" hidden>
+            <h2 tabindex="-1" class="text-2xl sm:text-3xl">Notice your thinking patterns</h2>
+            <fieldset class="mt-6">
+              <legend class="text-moss">Select any patterns that might apply to your thought. It's okay if none of these apply.</legend>
+              <div class="mt-5 grid gap-3">
+                <% reframe.patterns.forEach((pattern) => { %>
+                  <label class="relative block">
+                    <input type="checkbox" name="patterns" value="<%= pattern.value %>" class="peer absolute inset-0 size-full cursor-pointer opacity-0" aria-describedby="pattern-<%= pattern.value %>-text">
+                    <span class="pointer-events-none flex items-start gap-4 rounded-xl border border-forest/15 bg-white p-4 transition-colors peer-hover:border-forest/50 peer-checked:border-forest peer-checked:bg-lime peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-leaf peer-checked:[&_[data-box]]:border-forest peer-checked:[&_[data-box]]:bg-forest peer-checked:[&_[data-box]]:text-lime">
+                      <span data-box class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-forest/30 text-transparent"><%- icon('check', 'size-4') %></span>
+                      <span>
+                        <span class="block font-bold"><%= pattern.label %></span>
+                        <span id="pattern-<%= pattern.value %>-text" class="mt-0.5 block text-sm text-moss"><%= pattern.description %></span>
+                      </span>
+                    </span>
+                  </label>
+                <% }) %>
+              </div>
+            </fieldset>
+          </section>
+
+          <section data-step="3" data-title="<%= stepTitles[3] %>" hidden>
+            <h2 tabindex="-1" class="text-2xl sm:text-3xl">Let's examine the evidence</h2>
+            <p class="mt-6 text-sm font-semibold text-moss">Your original thought</p>
+            <blockquote id="thought-display" class="mt-2 whitespace-pre-wrap border-l-4 border-terracotta pl-4 text-lg"></blockquote>
+            <div class="mt-8">
+              <label for="evidence-for" class="<%= labelClass %>">What facts support this thought? <span class="block text-sm font-normal text-moss sm:inline">Optional.</span></label>
+              <textarea id="evidence-for" name="evidenceFor" rows="4" maxlength="<%= reframe.textMaxLength %>" placeholder="What makes this thought seem true?" class="<%= textareaClass %>"></textarea>
+            </div>
+            <div class="mt-8">
+              <label for="evidence-against" class="<%= labelClass %>">What facts challenge this thought? <span class="block text-sm font-normal text-moss sm:inline">Optional.</span></label>
+              <textarea id="evidence-against" name="evidenceAgainst" rows="4" maxlength="<%= reframe.textMaxLength %>" placeholder="Is there evidence you might be overlooking?" class="<%= textareaClass %>"></textarea>
+            </div>
+          </section>
+
+          <section data-step="4" data-title="<%= stepTitles[4] %>" hidden>
+            <h2 tabindex="-1" class="text-2xl sm:text-3xl">Find a different perspective</h2>
+            <div class="mt-6 rounded-xl bg-ivory p-5">
+              <p class="font-semibold">Consider these questions:</p>
+              <ul role="list" class="mt-3 space-y-2 text-moss">
+                <% ['What would you say to a friend in this situation?', 'Is there another possible explanation?', 'Are you being fair to yourself?'].forEach((question) => { %>
+                  <li class="flex items-start gap-2"><%- icon('message-circle', 'mt-1 size-4 shrink-0 text-leaf') %> <%= question %></li>
+                <% }) %>
+              </ul>
+            </div>
+            <div class="mt-8">
+              <label for="reframed-thought" class="<%= labelClass %>">Write a kinder, more realistic thought.</label>
+              <p id="reframe-hint" class="mt-1 text-sm text-moss">It doesn't have to be positive. It just needs to be realistic and fair.</p>
+              <textarea id="reframed-thought" name="reframedThought" rows="4" maxlength="<%= reframe.textMaxLength %>" placeholder="A more balanced way to think about this is..." required aria-describedby="reframe-hint" class="<%= textareaClass %>"></textarea>
+            </div>
+          </section>
+
+          <section data-step="5" data-title="<%= stepTitles[5] %>" hidden>
+            <h2 tabindex="-1" class="text-2xl sm:text-3xl">How are you feeling now?</h2>
+            <p class="mt-2 text-moss">Your original intensity was <strong id="original-rating" class="text-forest"></strong>. It's okay if your feelings haven't changed.</p>
+            <div class="mt-8">
+              <%- include('partials/rating', {
+                name: 'intensityAfter', id: 'intensity-after', question: 'Rate the intensity of that same emotion now.',
+                low: 'Not intense', high: 'Extremely intense', min: reframe.intensity.min, max: reframe.intensity.max
+              }) %>
+            </div>
+          </section>
+
+          <div class="mt-10 flex flex-wrap-reverse gap-3 border-t border-forest/10 pt-6 sm:justify-between">
+            <button id="back-button" type="button" class="btn btn-secondary w-full sm:w-auto" hidden>
+              <%- icon('arrow-left', 'size-5') %> Back
+            </button>
+            <button id="next-button" type="submit" class="btn btn-primary w-full sm:ml-auto sm:w-auto">
+              <span data-label>Continue</span> <%- icon('arrow-right', 'size-5') %>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <%# Shown after the worksheet is saved. reframe.js fills in the answers. %>
+      <section id="reframe-summary" aria-labelledby="summary-heading" hidden>
+        <div class="card p-6 sm:p-8">
+          <span class="icon-chip bg-lime text-forest"><%- icon('sprout', 'size-5') %></span>
+          <h2 id="summary-heading" tabindex="-1" class="mt-4 text-2xl sm:text-3xl">Reflection saved</h2>
+          <p class="mt-2 text-moss">Take a moment to look back over what you worked through.</p>
+
+          <p class="mt-8 text-sm font-semibold text-moss">Original thought</p>
+          <blockquote id="summary-original" class="mt-2 whitespace-pre-wrap border-l-4 border-terracotta pl-4 text-lg"></blockquote>
+
+          <figure class="mt-6 rounded-card bg-lime p-6">
+            <figcaption class="flex items-center gap-2 text-sm font-semibold"><%- icon('sprout', 'size-4 text-leaf') %> Your balanced thought</figcaption>
+            <blockquote id="summary-reframe" class="mt-3 whitespace-pre-wrap text-xl font-semibold leading-relaxed"></blockquote>
+          </figure>
+
+          <div class="mt-8 border-t border-forest/10 pt-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg">Emotional intensity</h3>
+                <p class="text-sm text-moss">0 to 10 · lower is calmer</p>
+              </div>
+              <span id="summary-badge" class="rounded-full px-3 py-1 text-sm font-semibold tabular-nums"></span>
+            </div>
+            <div class="mt-4 space-y-2">
+              <div class="flex items-center gap-3">
+                <span class="w-12 shrink-0 text-xs font-semibold text-moss">Before</span>
+                <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-ivory-deep"><span id="summary-before-bar" class="block h-full rounded-full bg-chart-before"></span></span>
+                <span id="summary-before" class="w-8 shrink-0 text-right text-sm font-bold tabular-nums"></span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-12 shrink-0 text-xs font-semibold text-moss">After</span>
+                <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-ivory-deep"><span id="summary-after-bar" class="block h-full rounded-full bg-chart-after"></span></span>
+                <span id="summary-after" class="w-8 shrink-0 text-right text-sm font-bold tabular-nums"></span>
+              </div>
+            </div>
+            <p id="summary-change" class="mt-4 text-moss"></p>
+          </div>
+
+          <div class="mt-10 flex flex-wrap gap-3">
+            <a id="review-link" href="/dashboard" class="btn btn-primary">View session details <%- icon('arrow-right', 'size-5') %></a>
+            <a href="/dashboard" class="btn btn-secondary">Go to dashboard</a>
+          </div>
+        </div>
+      </section>
+
+      <p id="reframe-error" role="alert" class="mt-6 rounded-xl border border-clay/30 bg-sand px-4 py-3 font-medium text-clay" hidden></p>
+    </div>
+  </div>
+</div>
+
+<script src="/js/checkin.js" defer></script>
 <script src="/js/reframe.js" defer></script>
-
-
 <%- include('partials/foot') %>

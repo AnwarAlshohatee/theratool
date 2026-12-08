@@ -1,0 +1,71 @@
+<%- include('partials/head') %>
+<% const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(); %>
+
+<div class="bg-ivory">
+  <div class="container-page max-w-3xl pb-16 pt-12 md:pb-24 md:pt-20">
+    <p class="eyebrow"><%- icon('user-round', 'size-4') %> Account</p>
+    <h1 class="mt-4 text-4xl font-extrabold sm:text-5xl">Your account</h1>
+
+    <% if (notice) { %><div class="mt-6"><%- include('partials/ui/alert', { message: notice, tone: 'success' }) %></div><% } %>
+
+    <%# Who is signed in, with real details from the database. %>
+    <section aria-label="Account summary" class="card mt-8 flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+      <span aria-hidden="true" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-forest text-xl font-extrabold text-lime"><%= initials %></span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-2xl font-bold"><%= user.name %></p>
+        <p class="truncate text-moss"><%= user.email %></p>
+      </div>
+      <dl class="grid grid-cols-2 gap-3 sm:w-72">
+        <div class="rounded-xl bg-ivory p-3">
+          <dt class="text-xs font-semibold text-moss">Member since</dt>
+          <dd class="mt-0.5 font-bold"><%= memberSince ? formatDate(memberSince, timeZone) : '—' %></dd>
+        </div>
+        <div class="rounded-xl bg-ivory p-3">
+          <dt class="text-xs font-semibold text-moss">Sessions</dt>
+          <dd class="mt-0.5 font-bold"><%= totalSessions %></dd>
+        </div>
+      </dl>
+    </section>
+
+    <%# Profile. %>
+    <section aria-labelledby="profile-heading" class="card mt-6 p-6 sm:p-8">
+      <div class="flex items-center gap-3">
+        <span class="icon-chip bg-sand text-clay"><%- icon('id-card', 'size-5') %></span>
+        <h2 id="profile-heading" class="text-2xl">Profile</h2>
+      </div>
+      <% if (error && section === 'profile') { %><div class="mt-6"><%- include('partials/ui/alert', { message: error }) %></div><% } %>
+      <form action="/account/profile" method="post" class="mt-6 space-y-6">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <%- include('partials/ui/field', { id: 'name', name: 'name', label: 'Name', value: nameValue, autocomplete: 'name', maxlength: 60, required: true, invalid: error && section === 'profile' }) %>
+        <%- include('partials/ui/field', { id: 'email', label: 'Email', type: 'email', value: user.email, readonly: true, hint: "Your email is used to log in and can't be changed here." }) %>
+        <button type="submit" class="btn btn-primary">Save name</button>
+      </form>
+    </section>
+
+    <%# Password. %>
+    <section aria-labelledby="password-heading" class="card mt-6 p-6 sm:p-8">
+      <div class="flex items-center gap-3">
+        <span class="icon-chip bg-sand text-clay"><%- icon('key-round', 'size-5') %></span>
+        <h2 id="password-heading" class="text-2xl">Change password</h2>
+      </div>
+      <% if (error && section === 'password') { %><div class="mt-6"><%- include('partials/ui/alert', { message: error }) %></div><% } %>
+      <form action="/account/password" method="post" class="mt-6 space-y-6">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="text" name="username" value="<%= user.email %>" autocomplete="username" hidden>
+        <%- include('partials/ui/field', { id: 'current-password', name: 'currentPassword', label: 'Current password', type: 'password', autocomplete: 'current-password', required: true, invalid: error && section === 'password' }) %>
+        <%- include('partials/ui/field', { id: 'new-password', name: 'newPassword', label: 'New password', type: 'password', autocomplete: 'new-password', minlength: 8, required: true, hint: 'Use at least 8 characters.' }) %>
+        <button type="submit" class="btn btn-primary">Change password</button>
+      </form>
+    </section>
+
+    <%# Time zone used for streaks. %>
+    <section aria-labelledby="time-heading" class="mt-6 flex items-start gap-4 rounded-card border border-forest/10 p-6">
+      <span class="icon-chip bg-white text-leaf"><%- icon('globe', 'size-5') %></span>
+      <div>
+        <h2 id="time-heading" class="text-lg">Time zone</h2>
+        <p class="mt-1 text-moss">Streaks follow calendar days in <strong class="text-forest"><%= timeZone %></strong>. This updates from your browser each time you log in.</p>
+      </div>
+    </section>
+  </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,136 +1,153 @@
-
 <%- include('partials/head') %>
+<%
+  const steps = [
+    { key: 'before', label: 'Check in' },
+    { key: 'timer', label: 'Breathe' },
+    { key: 'after', label: 'Check in again' },
+    { key: 'results', label: 'Results' }
+  ];
+%>
 
-<a href="/activities">All activities</a>
+<div class="bg-ivory">
+  <div class="container-page max-w-3xl pb-16 pt-8 md:pb-24 md:pt-12">
+    <a href="/toolkit" class="inline-flex items-center gap-1.5 text-sm font-semibold text-leaf hover:underline">
+      <%- icon('arrow-left', 'size-4') %> Back to toolkit
+    </a>
 
-<h1><%= exercise.title %></h1>
-
-<p>
-  <%= exercise.rounds %> rounds ·
-  <%= Math.floor(exercise.totalSeconds / 60) %> min
-  <%= exercise.totalSeconds % 60 %> sec
-</p>
-
-<div id="practice"
-     data-url="<%= practiceUrl %>"
-     data-csrf="<%= csrfToken %>"
-     data-rounds="<%= exercise.rounds %>"
-     data-seconds-per-round="<%= exercise.secondsPerRound %>"
-     data-phases="<%= JSON.stringify(exercise.phases) %>">
-
-  <noscript>
-    <p>Turn on JavaScript to use the breathing timer.</p>
-  </noscript>
-
-  <!-- Step 1: Initial tension rating -->
-  <section id="before-step">
-
-    <h2>Get comfortable</h2>
-
-    <p>
-      Sit back or lie down. Rest a hand on your belly
-      if it helps you feel your breathing.
-      Keep the pace comfortable and stop anytime.
-    </p>
-
-    <ul>
-      <% exercise.phases.forEach((phase) => { %>
-        <li>
-          <%= phase.label %> for <%= phase.seconds %> seconds.
-        </li>
-      <% }) %>
-    </ul>
-
-    <form id="before-form">
-
-      <%- include('partials/tension', { tensionLabels }) %>
-
-      <button id="begin-button" type="submit" disabled>
-        Begin breathing
-      </button>
-
-    </form>
-
-  </section>
-
-  <!-- Step 2: Interactive breathing activity -->
-  <section id="timer-step" aria-label="Breathing timer" hidden>
-
-    <p id="round-label"></p>
-
-    <h2 id="phase-label"
-        tabindex="-1"
-        aria-live="polite">
-    </h2>
-
-    <p id="phase-cue"></p>
-
-    <!-- Animated breathing orb -->
-    <div class="breathing-visual">
-
-      <div id="breathing-orb"
-           class="breathing-orb"
-           aria-hidden="true">
+    <header class="mt-6 flex items-start gap-4">
+      <span class="icon-chip size-12 bg-sand text-clay"><%- icon('wind', 'size-6') %></span>
+      <div>
+        <h1 class="text-3xl font-extrabold sm:text-4xl"><%= exercise.title %></h1>
+        <p class="mt-1 text-moss"><%= exercise.rounds %> rounds · <%= formatDuration(exercise.totalSeconds) %> of guided breathing</p>
       </div>
+    </header>
 
-      <div class="orb-countdown">
+    <div id="practice" class="mt-8"
+         data-url="<%= basePath %>"
+         data-csrf="<%= csrfToken %>"
+         data-rounds="<%= exercise.rounds %>"
+         data-seconds-per-round="<%= exercise.secondsPerRound %>"
+         data-phases="<%= JSON.stringify(exercise.phases) %>"
+         data-measures="<%= JSON.stringify(checkin.measures) %>"
+         data-emotions="<%= JSON.stringify(checkin.emotions) %>">
 
-        <span id="phase-seconds"></span>
+      <noscript><p class="card p-5">Turn on JavaScript to use the breathing activity.</p></noscript>
 
-        <span class="countdown-label">
-          seconds
-        </span>
+      <%# Step-by-step progress. breathing.js moves aria-current and marks finished steps. %>
+      <ol id="steps" aria-label="Activity progress" class="grid grid-cols-4 gap-2 sm:gap-3">
+        <% steps.forEach((step, index) => { %>
+          <li data-step="<%= step.key %>" class="group" <% if (index === 0) { %>aria-current="step"<% } %>>
+            <span class="block h-1.5 rounded-full bg-forest/15 transition-colors group-data-done:bg-leaf group-aria-[current=step]:bg-forest"></span>
+            <span class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-moss group-aria-[current=step]:text-forest sm:text-sm">
+              <span class="hidden size-5 shrink-0 items-center justify-center rounded-full bg-forest/10 text-[0.7rem] sm:inline-flex group-aria-[current=step]:bg-forest group-aria-[current=step]:text-lime"><%= index + 1 %></span>
+              <%= step.label %>
+            </span>
+          </li>
+        <% }) %>
+      </ol>
 
-      </div>
+      <p id="practice-status" role="status" class="mt-6 flex items-start gap-2 rounded-xl bg-lime/70 px-4 py-3 font-medium" hidden></p>
 
+      <%# Step 1: check in before breathing. %>
+      <section id="before-step" aria-labelledby="before-title" class="mt-8">
+        <div class="card p-6 sm:p-8">
+          <h2 id="before-title" tabindex="-1" class="text-2xl sm:text-3xl">Before you begin</h2>
+          <p class="mt-3 text-moss">
+            Sit back or lie down. Rest a hand on your belly if it helps you feel your breathing.
+            Keep the pace comfortable, and stop anytime.
+          </p>
+          <ul class="mt-5 flex flex-wrap gap-2" aria-label="Breathing rhythm">
+            <% exercise.phases.forEach((phase) => { %>
+              <li class="rounded-full bg-ivory px-4 py-2 text-sm font-semibold"><%= phase.label %> · <%= phase.seconds %> sec</li>
+            <% }) %>
+          </ul>
+        </div>
+
+        <form id="before-form" novalidate class="card mt-6 px-4 py-6 sm:p-8">
+          <h3 class="text-xl">How are you feeling right now?</h3>
+          <p class="mt-1 text-sm text-moss">There are no right answers. Go with your first instinct.</p>
+          <div class="mt-8"><%- include('partials/checkin', { checkin, prefix: 'before' }) %></div>
+          <button id="begin-button" type="submit" class="btn btn-primary mt-10 w-full sm:w-auto" disabled>
+            <%- icon('wind', 'size-5') %> Begin breathing
+          </button>
+        </form>
+      </section>
+
+      <%# Step 2: the breathing guide. %>
+      <section id="timer-step" aria-labelledby="phase-label" class="card mt-8 px-6 py-10 text-center sm:py-12" hidden>
+        <p id="round-label" class="text-sm font-semibold uppercase tracking-[0.12em] text-moss"></p>
+        <ol id="round-dots" aria-hidden="true" class="mt-3 flex justify-center gap-1.5">
+          <% for (let round = 0; round < exercise.rounds; round++) { %>
+            <li class="size-2 rounded-full bg-forest/15 transition-colors data-current:bg-forest data-done:bg-leaf"></li>
+          <% } %>
+        </ol>
+
+        <h2 id="phase-label" tabindex="-1" aria-live="polite" class="mt-6 text-4xl font-extrabold sm:text-5xl"></h2>
+        <p id="phase-cue" class="mt-2 text-lg text-moss"></p>
+
+        <div class="relative mx-auto mt-4 grid h-80 place-items-center sm:h-[26rem]">
+          <div id="breathing-orb" class="breathing-orb" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-ivory">
+            <span id="phase-seconds" class="text-5xl font-extrabold tabular-nums sm:text-6xl"></span>
+            <span class="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-ivory/80">seconds</span>
+          </div>
+        </div>
+
+        <button id="stop-button" type="button" class="btn btn-secondary mt-2">
+          <%- icon('circle-stop', 'size-5') %> Stop activity
+        </button>
+      </section>
+
+      <%# Step 3: check in again. %>
+      <section id="after-step" aria-labelledby="after-title" class="mt-8" hidden>
+        <form id="after-form" novalidate class="card px-4 py-6 sm:p-8">
+          <span class="icon-chip bg-lime text-forest"><%- icon('circle-check', 'size-5') %></span>
+          <h2 id="after-title" tabindex="-1" class="mt-4 text-2xl sm:text-3xl">Well done. How do you feel now?</h2>
+          <p class="mt-2 text-moss">Answer the same questions again so you can compare.</p>
+          <div class="mt-8"><%- include('partials/checkin', { checkin, prefix: 'after' }) %></div>
+          <button id="save-button" type="submit" class="btn btn-primary mt-10 w-full sm:w-auto">
+            Save and see results <%- icon('arrow-right', 'size-5') %>
+          </button>
+        </form>
+      </section>
+
+      <%# Step 4: results, filled in by breathing.js after the server saves the session. %>
+      <section id="results-step" aria-labelledby="results-title" class="mt-8" hidden>
+        <div class="card p-6 sm:p-8">
+          <span class="icon-chip bg-lime text-forest"><%- icon('sprout', 'size-5') %></span>
+          <h2 id="results-title" tabindex="-1" class="mt-4 text-2xl sm:text-3xl">Session saved</h2>
+          <p class="mt-2 text-moss">Here's how your check-ins compare, on a scale of 0 to 10.</p>
+
+          <ul id="results-list" role="list" class="mt-8 space-y-6"></ul>
+
+          <div class="mt-8 grid gap-4 border-t border-forest/10 pt-6 sm:grid-cols-2">
+            <div>
+              <h3 class="text-sm font-semibold text-moss">Emotions before</h3>
+              <ul id="emotions-before" role="list" class="mt-2 flex flex-wrap gap-2"></ul>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-moss">Emotions after</h3>
+              <ul id="emotions-after" role="list" class="mt-2 flex flex-wrap gap-2"></ul>
+            </div>
+          </div>
+
+          <div class="mt-10 flex flex-wrap gap-3">
+            <a id="review-link" href="/dashboard" class="btn btn-primary">View session details <%- icon('arrow-right', 'size-5') %></a>
+            <a href="/dashboard" class="btn btn-secondary">Go to dashboard</a>
+          </div>
+        </div>
+      </section>
+
+      <p id="practice-error" role="alert" class="mt-6 flex items-start gap-2 rounded-xl border border-clay/30 bg-sand px-4 py-3 font-medium text-clay" hidden></p>
     </div>
 
-    <button id="stop-button" type="button">
-      Stop
-    </button>
-
-  </section>
-
-  <!-- Step 3: Final tension rating -->
-  <section id="after-step" hidden>
-
-    <h2 id="after-title" tabindex="-1">
-      Practice complete
-    </h2>
-
-    <form id="after-form">
-
-      <%- include('partials/tension', { tensionLabels }) %>
-
-      <button type="submit">
-        Save session
-      </button>
-
-    </form>
-
-  </section>
-
-  <!-- Error and status messages -->
-  <p class="error"
-     id="practice-error"
-     role="alert"
-     hidden>
-  </p>
-
-  <p id="practice-status"
-     role="status"
-     hidden>
-  </p>
-
+    <p class="mt-10 text-sm text-moss">
+      Based on the
+      <a class="link font-medium" href="https://www.therapistaid.com/therapy-worksheet/deep-breathing-worksheet">Deep Breathing worksheet from Therapist Aid</a>.
+    </p>
+  </div>
 </div>
 
-<p>
-  Based on the
-  <a href="https://www.therapistaid.com/therapy-worksheet/deep-breathing-worksheet">
-    Deep Breathing worksheet from Therapist Aid
-  </a>.
-</p>
-
+<script src="/js/checkin.js" defer></script>
 <script src="/js/breathing.js" defer></script>
-
 <%- include('partials/foot') %>

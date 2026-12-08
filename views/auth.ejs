@@ -1,30 +1,64 @@
 <%- include('partials/head') %>
-<%# Use one form for both pages. Sign-up needs a name as well. %>
+<%# One template for both pages. Sign-up also asks for a name. %>
 <% const signup = mode === 'signup'; %>
-<h1><%= signup ? 'Create an account' : 'Log in' %></h1>
 
-<% if (error) { %>
-  <p class="error" role="alert"><%= error %></p>
-<% } %>
+<div class="bg-ivory">
+  <div class="container-page grid gap-10 py-12 md:py-16 lg:grid-cols-2 lg:items-stretch lg:gap-14">
+    <div class="flex flex-col justify-center">
+      <p class="eyebrow"><%- icon('sprout', 'size-4') %> <%= signup ? 'Get started' : 'Welcome back' %></p>
+      <h1 class="mt-4 text-4xl font-extrabold leading-[1.08] sm:text-5xl"><%= signup ? 'Create your account' : 'Log in to TheraTool' %></h1>
+      <p class="mt-4 max-w-md text-lg text-moss">
+        <%= signup
+          ? 'Short, guided activities to help you pause and notice how you feel. Your check-ins stay private to your account.'
+          : 'Pick up where you left off. Your activities, check-ins and progress are waiting for you.' %>
+      </p>
 
-<form action="/<%= mode %>" method="post">
-  <%# The server checks this hidden value to make sure the form came from this app. %>
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <% if (signup) { %>
-    <div class="field">
-      <label for="name">Name</label>
-      <input id="name" name="name" value="<%= values.name || '' %>" autocomplete="name" maxlength="60" required>
+      <div class="card mt-8 max-w-md p-6 sm:p-8">
+        <% if (error) { %><div class="mb-6"><%- include('partials/ui/alert', { message: error }) %></div><% } %>
+
+        <form action="/<%= mode %>" method="post" class="space-y-6">
+          <%# The server checks this hidden value to make sure the form came from this app. %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <%# Filled in by timezone.js so streaks follow the user's own calendar days. %>
+          <input type="hidden" name="timeZone" id="time-zone" value="">
+
+          <% if (signup) { %>
+            <%- include('partials/ui/field', { id: 'name', name: 'name', label: 'Name', value: values.name || '', autocomplete: 'name', maxlength: 60, required: true }) %>
+          <% } %>
+          <%- include('partials/ui/field', { id: 'email', name: 'email', label: 'Email', type: 'email', value: values.email || '', autocomplete: 'username', maxlength: 254, required: true, invalid: Boolean(error) && !signup }) %>
+          <%- include('partials/ui/field', {
+                id: 'password', name: 'password', label: 'Password', type: 'password',
+                autocomplete: signup ? 'new-password' : 'current-password',
+                minlength: signup ? 8 : null, required: true,
+                hint: signup ? 'Use at least 8 characters.' : '',
+                invalid: Boolean(error) && !signup
+              }) %>
+
+          <button type="submit" class="btn btn-primary w-full">
+            <%= signup ? 'Create account' : 'Log in' %> <%- icon('arrow-right', 'size-5') %>
+          </button>
+        </form>
+
+        <p class="mt-6 border-t border-forest/10 pt-6 text-center text-moss">
+          <% if (signup) { %>Already have an account? <a class="link" href="/login">Log in</a>
+          <% } else { %>New to TheraTool? <a class="link" href="/signup">Create an account</a><% } %>
+        </p>
+      </div>
     </div>
-  <% } %>
-  <div class="field">
-    <label for="email">Email</label>
-    <input type="email" id="email" name="email" value="<%= values.email || '' %>" autocomplete="username" maxlength="254" required>
+
+    <%# Decorative photo; hidden on small screens so the form comes first. %>
+    <div class="relative hidden overflow-hidden rounded-[1.75rem] lg:block">
+      <img src="/images/wildflowers-forest-700.webp"
+           srcset="/images/wildflowers-forest-700.webp 700w, /images/wildflowers-forest-1400.webp 1400w"
+           sizes="(min-width: 1024px) 45vw, 0px" width="1400" height="2097" alt=""
+           class="absolute inset-0 size-full object-cover">
+      <div class="absolute inset-x-6 bottom-6 rounded-card bg-forest/90 p-6 text-ivory">
+        <p class="flex items-center gap-2 text-sm font-semibold text-lime"><%- icon('leaf', 'size-4') %> A few minutes for yourself</p>
+        <p class="mt-2 text-lg">Check in, practice, and see what helps, at your own pace.</p>
+      </div>
+    </div>
   </div>
-  <div class="field">
-    <label for="password">Password</label>
-    <input type="password" id="password" name="password" autocomplete="<%= signup ? 'new-password' : 'current-password' %>" <% if (signup) { %>minlength="8" aria-describedby="password-hint"<% } %> required>
-    <% if (signup) { %><div id="password-hint">Use at least 8 characters.</div><% } %>
-  </div>
-  <button type="submit"><%= signup ? 'Sign up' : 'Log in' %></button>
-</form>
+</div>
+
+<script src="/js/timezone.js" defer></script>
 <%- include('partials/foot') %>

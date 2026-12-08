@@ -1,8 +1,136 @@
 <%- include('partials/head') %>
-<h1>Welcome, <%= user.name %>.</h1>
-<p>Practice activities and keep track of your progress.</p>
-<ul>
-  <li><a href="/activities">Browse activities</a></li>
-  <li><a href="/dashboard">View your dashboard</a></li>
-</ul>
+
+<%# 1. Welcome: greeting, encouragement, main action and current streak. %>
+<section aria-labelledby="welcome-heading" class="bg-ivory">
+  <div class="container-page pb-10 pt-12 md:pt-20">
+    <div class="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+      <div>
+        <p class="eyebrow"><%- icon('sun', 'size-4') %> <%= greeting %> · <%= today %></p>
+        <h1 id="welcome-heading" class="mt-4 text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">
+          <%= returning ? 'Welcome back' : 'Welcome' %>, <%= user.name %>.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg text-moss">
+          A few quiet minutes can change how the rest of your day feels. Choose an activity, check in with
+          yourself before and after, and see your practice build over time.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="<%= primaryActivity.url %>" class="btn btn-primary">
+            <%- icon(primaryActivity.icon, 'size-5') %> Start <%= primaryActivity.title.toLowerCase() %>
+          </a>
+          <%- include('partials/ui/button', { href: '/toolkit', label: 'Explore the toolkit', variant: 'secondary' }) %>
+        </div>
+      </div>
+
+      <div class="rounded-card bg-lime p-6 sm:p-7" aria-labelledby="streak-label">
+        <div class="flex items-center gap-3">
+          <span class="icon-chip bg-forest text-lime"><%- icon('flame', 'size-5') %></span>
+          <span id="streak-label" class="font-semibold">Current streak</span>
+        </div>
+        <p class="mt-5 text-5xl font-extrabold tracking-tight"><%= plural(streaks.current, 'day') %></p>
+        <p class="mt-3 flex items-center gap-2 text-sm font-medium">
+          <% if (streaks.practicedToday) { %>
+            <%- icon('circle-check', 'size-4 text-leaf') %> You've practiced today.
+          <% } else if (streaks.current > 0) { %>
+            <%- icon('clock', 'size-4 text-leaf') %> Practice today to keep it going.
+          <% } else { %>
+            <%- icon('sprout', 'size-4 text-leaf') %> Complete an activity to start a streak.
+          <% } %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-page pb-16 md:pb-20">
+    <img src="/images/meadow-mountains-960.webp"
+         srcset="/images/meadow-mountains-960.webp 960w, /images/meadow-mountains-1920.webp 1920w"
+         sizes="(min-width: 1152px) 1088px, 100vw"
+         alt="A meadow of yellow and white wildflowers below green mountain slopes and a blue sky"
+         width="1920" height="960" fetchpriority="high"
+         class="h-56 w-full rounded-[1.75rem] object-cover sm:h-72 lg:h-[26rem]">
+  </div>
+</section>
+
+<%# 2. Quick progress summary, from the user's saved sessions. %>
+<section aria-labelledby="progress-heading" class="border-y border-forest/10 bg-white">
+  <div class="container-page py-16 md:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow"><%- icon('chart-no-axes-column', 'size-4') %> Progress</p>
+        <h2 id="progress-heading" class="mt-3 text-3xl sm:text-4xl">Your practice at a glance</h2>
+      </div>
+      <a href="/dashboard" class="link inline-flex items-center gap-1.5">Open your dashboard <%- icon('arrow-right', 'size-4') %></a>
+    </div>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <%- include('partials/ui/stat-card', { label: 'Sessions completed', value: totalSessions, iconName: 'circle-check' }) %>
+      <%- include('partials/ui/stat-card', { label: 'Time practiced', value: formatDuration(totalSeconds), iconName: 'timer' }) %>
+      <%- include('partials/ui/stat-card', { label: 'Longest streak', value: plural(streaks.longest, 'day'), iconName: 'trophy' }) %>
+      <%- include('partials/ui/stat-card', {
+        label: 'Last practice',
+        value: lastSession ? formatDate(lastSession.completedAt, timeZone) : 'Not yet',
+        note: lastSession ? lastSession.title : '',
+        iconName: 'calendar-check'
+      }) %>
+    </div>
+  </div>
+</section>
+
+<%# 3. Featured tools on soft lime. %>
+<section aria-labelledby="tools-heading" class="bg-lime/60">
+  <div class="container-page py-16 md:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow"><%- icon('leaf', 'size-4') %> Toolkit</p>
+        <h2 id="tools-heading" class="mt-3 text-3xl sm:text-4xl">Featured tools</h2>
+        <p class="mt-3 max-w-xl text-moss">Guided exercises you can do anywhere. Each one saves your check-ins so you can see what helps.</p>
+      </div>
+      <%- include('partials/ui/button', { href: '/toolkit', label: 'See all tools', variant: 'secondary', size: 'sm' }) %>
+    </div>
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      <% featured.forEach((activity) => { %>
+        <%- include('partials/ui/tool-card', { activity }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%# 4. Recently completed activities. %>
+<section aria-labelledby="recent-heading" class="bg-ivory">
+  <div class="container-page py-16 md:py-20">
+    <p class="eyebrow"><%- icon('history', 'size-4') %> Recent</p>
+    <h2 id="recent-heading" class="mt-3 text-3xl sm:text-4xl">Recently completed</h2>
+    <% if (recent.length) { %>
+      <div class="mt-8"><%- include('partials/ui/session-list', { sessions: recent }) %></div>
+    <% } else { %>
+      <div class="card mt-8 flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center">
+        <span class="icon-chip bg-sand text-clay"><%- icon('sprout', 'size-5') %></span>
+        <div class="flex-1">
+          <p class="font-bold">Nothing here yet</p>
+          <p class="text-moss">Activities you complete will appear here so you can look back on them.</p>
+        </div>
+        <%- include('partials/ui/button', { href: primaryActivity.url, label: 'Try your first activity', variant: 'primary', size: 'sm' }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%# 5. A supportive reminder that reflects the user's streak. %>
+<section aria-labelledby="reminder-heading" class="bg-forest text-ivory">
+  <div class="container-page grid items-center gap-10 py-16 md:grid-cols-2 md:py-20">
+    <div>
+      <p class="eyebrow text-lime"><%- icon('heart', 'size-4') %> A gentle reminder</p>
+      <h2 id="reminder-heading" class="mt-4 text-3xl text-ivory sm:text-4xl"><%= reminder.title %></h2>
+      <p class="mt-4 max-w-md text-lg text-ivory/80"><%= reminder.body %></p>
+      <div class="mt-8">
+        <%- include('partials/ui/button', { href: '/toolkit', label: 'Choose an activity', variant: 'lime', iconName: 'arrow-right' }) %>
+      </div>
+    </div>
+    <img src="/images/hands-sky-600.webp"
+         srcset="/images/hands-sky-600.webp 600w, /images/hands-sky-1000.webp 1000w"
+         sizes="(min-width: 768px) 40vw, 100vw"
+         alt="Two hands reaching toward each other against a soft blue sky"
+         width="1000" height="1333" loading="lazy"
+         class="h-72 w-full rounded-[1.75rem] object-cover object-[center_45%] md:h-[26rem]">
+  </div>
+</section>
+
 <%- include('partials/foot') %>

@@ -1,30 +1,35 @@
-const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const express = require('express');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const mongoose = require('mongoose');
 const helmet = require('helmet');
-const authRoutes = require('./routes/auth');
-const activityRoutes = require('./routes/activities');
+const { router: authRoutes } = require('./routes/auth');
+const appRoutes = require('./routes/app');
+const { pageLocals } = require('./middleware/locals');
+const { notFound, errorHandler } = require('./middleware/errors');
+const format = require('./services/format');
+const { icon } = require('./services/icons');
 const User = require('./models/User');
 const BreathingSession = require('./models/BreathingSession');
+const ReframeSession = require('./models/ReframeSession');
 
 const app = express();
 const production = process.env.NODE_ENV === 'production';
 const port = process.env.PORT || 3000;
 
-
 if (production) app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Date, duration and change formatting, and Lucide icons, for every view.
+Object.assign(app.locals, format, { icon });
+
 app.use(helmet({ strictTransportSecurity: production, contentSecurityPolicy: {
   directives: { upgradeInsecureRequests: production ? [] : null }
 } }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: false, limit: '8kb' }));
-app.use(express.json({ limit: '8kb' }));
-
+app.use(express.json({ limit: '16kb' }));
 
 app.get('/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1;
@@ -39,7 +44,7 @@ async function start() {
   }
 
   await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-  await Promise.all([User.init(), BreathingSession.init()]);
+  await Promise.all([User.init(), BreathingSession.init(), ReframeSession.init()]);
 
   // Store logins in MongoDB so restarting the app doesn't sign everyone out.
   app.use(session({
@@ -51,50 +56,11 @@ async function start() {
     cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 1000 * 60 * 60 * 24 * 7 }
   }));
 
-  // Check the same form token on regular forms and the breathing activity's fetch calls.
-  app.use((req, res, next) => {
-    res.set('Cache-Control', 'no-store');
-    res.locals.user = req.session.user;
-    res.locals.currentPath = req.path;
-
-    if (req.method === 'POST') {
-      const token = req.get('X-CSRF-Token') || req.body?._csrf;
-      if (!req.session.csrfToken || token !== req.session.csrfToken) {
-        const message = 'Your session expired. Refresh the page and try again.';
-        if (req.is('application/json')) return res.status(403).json({ error: message });
-        return res.status(403).render('message', { title: 'Refresh and try again', message });
-      }
-    }
-
-    req.session.csrfToken ||= randomBytes(32).toString('hex');
-    res.locals.csrfToken = req.session.csrfToken;
-    next();
-  });
-
-  // The route files decide which pages to show and what to do with form submissions.
+  app.use(pageLocals);
   app.use(authRoutes);
-  app.use(activityRoutes);
-
-  // Show a readable page for a missing URL or a failed request.
-  app.use((req, res) => res.status(404).render('message', {
-    title: 'Page not found', message: 'This page may have moved.'
-  }));
-  app.use((error, req, res, next) => {
-    if (res.headersSent) return next(error);
-    // Print detailed errors in the terminal during development.
-    if (!production) {
-      console.error(error.stack);
-    } else {
-      console.error(error.name, error.code || error.status || '');
-    }
-    const status = error.status >= 400 && error.status < 500 ? error.status : 500;
-    const message = status === 500 ? 'Please try again in a moment.' : 'Please check your input and try again.';
-    if (req.is('application/json')) return res.status(status).json({ error: message });
-    res.status(status).render('message', {
-      user: req.session?.user, currentPath: req.path, csrfToken: req.session?.csrfToken,
-      title: 'Something went wrong', message
-    });
-  });
+  app.use(appRoutes);
+  app.use(notFound);
+  app.use(errorHandler);
 
   app.listen(port, '0.0.0.0', () => console.log(`TheraTool is running on port ${port}`));
 }

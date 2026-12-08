@@ -1,0 +1,70 @@
+<%- include('../partials/head') %>
+<div class="bg-ivory">
+  <div class="container-page max-w-4xl pb-16 pt-8 md:pb-24 md:pt-12">
+    <%- include('../partials/ui/session-header', { activity, session, durationNote: '' }) %>
+
+    <%# Emotional intensity before and after. %>
+    <section aria-labelledby="intensity-heading" class="card mt-10 p-6 sm:p-8">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 id="intensity-heading" class="text-2xl">Emotional intensity</h2>
+          <p class="mt-1 text-moss">
+            You were feeling <span class="rounded-full bg-sand px-2.5 py-0.5 text-sm font-semibold text-clay"><%= emotionLabel(session.emotion) %></span>,
+            rated on a scale of 0 to 10. Lower is calmer.
+          </p>
+        </div>
+        <%- include('../partials/ui/change-badge', { change, higherIsBetter: false }) %>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-64 flex-1"><%- include('../partials/ui/compare-bars', { before: session.intensityBefore, after: session.intensityAfter }) %></div>
+        <%- include('../partials/ui/chart-legend') %>
+      </div>
+    </section>
+
+    <%# The worksheet, in the order it was written. %>
+    <section aria-labelledby="journey-heading" class="mt-10">
+      <h2 id="journey-heading" class="text-2xl">Your reflection</h2>
+
+      <div class="card mt-4 p-6 sm:p-8">
+        <h3 class="text-sm font-semibold text-moss">What happened</h3>
+        <p class="mt-2 whitespace-pre-wrap text-lg"><%= session.situation %></p>
+
+        <h3 class="mt-8 text-sm font-semibold text-moss">The thought that came up</h3>
+        <blockquote class="mt-2 whitespace-pre-wrap border-l-4 border-terracotta pl-4 text-lg"><%= session.originalThought %></blockquote>
+
+        <h3 class="mt-8 text-sm font-semibold text-moss">Thinking patterns you noticed</h3>
+        <% if (session.patterns?.length) { %>
+          <ul role="list" class="mt-3 grid gap-3 sm:grid-cols-2">
+            <% session.patterns.forEach((value) => { const info = pattern(value); %>
+              <li class="rounded-xl bg-ivory p-4">
+                <p class="font-bold"><%= info ? info.label : value %></p>
+                <% if (info) { %><p class="mt-1 text-sm text-moss"><%= info.description %></p><% } %>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="mt-2 text-moss">None selected.</p>
+        <% } %>
+      </div>
+
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <div class="card p-6">
+          <h3 class="text-sm font-semibold text-moss">Facts that support the thought</h3>
+          <p class="mt-2 whitespace-pre-wrap <%= session.evidenceFor ? '' : 'text-moss' %>"><%= session.evidenceFor || 'Nothing added.' %></p>
+        </div>
+        <div class="card p-6">
+          <h3 class="text-sm font-semibold text-moss">Facts that challenge the thought</h3>
+          <p class="mt-2 whitespace-pre-wrap <%= session.evidenceAgainst ? '' : 'text-moss' %>"><%= session.evidenceAgainst || 'Nothing added.' %></p>
+        </div>
+      </div>
+
+      <figure class="mt-4 rounded-card bg-lime p-6 sm:p-8">
+        <figcaption class="flex items-center gap-2 text-sm font-semibold"><%- icon('sprout', 'size-4 text-leaf') %> Your balanced thought</figcaption>
+        <blockquote class="mt-3 whitespace-pre-wrap text-xl font-semibold leading-relaxed sm:text-2xl"><%= session.reframedThought %></blockquote>
+      </figure>
+    </section>
+
+    <%- include('../partials/ui/manage-session', { kind: 'reframe', session }) %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

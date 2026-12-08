@@ -1,0 +1,20 @@
+<%# Completed sessions with links to review each one. Needs: sessions, timeZone. %>
+<ul class="card divide-y divide-forest/10" role="list">
+  <% sessions.forEach((session) => { %>
+    <li>
+      <a href="<%= session.reviewUrl %>" class="group flex items-center gap-4 p-5 transition-colors hover:bg-ivory/60 sm:px-6">
+        <span class="icon-chip bg-sand text-clay"><%- icon(session.icon, 'size-5') %></span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-bold"><%= session.title %></span>
+          <span class="block text-sm text-moss">
+            <time datetime="<%= session.completedAt.toISOString() %>"><%= formatDateTime(session.completedAt, timeZone) %></time>
+            · <%= formatDuration(session.durationSeconds) %>
+          </span>
+        </span>
+        <span class="hidden text-sm font-semibold text-leaf sm:inline">Review</span>
+        <%- icon('chevron-right', 'size-5 text-leaf transition-transform group-hover:translate-x-0.5') %>
+        <span class="sr-only">Review this session</span>
+      </a>
+    </li>
+  <% }) %>
+</ul>

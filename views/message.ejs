@@ -1,9 +1,32 @@
+<%#
+  A short status page: not found, errors, expired forms, rate limits. Needs: title, message.
+  Optional: notFound (shows the illustration).
+%>
+<% const missing = typeof notFound !== 'undefined' && notFound; %>
 <%- include('partials/head') %>
-<h1><%= title %></h1>
-<p><%= message %></p>
-<% if (user) { %>
-  <p><a href="/">Go home</a></p>
-<% } else { %>
-  <p><a href="/login">Log in</a></p>
-<% } %>
+<div class="flex min-h-[calc(100vh-10rem)] items-center bg-ivory">
+  <div class="container-page w-full max-w-2xl py-12 text-center md:py-16">
+    <% if (missing) { %>
+      <img src="/images/illustration-not-found-480.webp"
+           srcset="/images/illustration-not-found-480.webp 480w, /images/illustration-not-found-960.webp 960w"
+           sizes="(min-width: 40rem) 30rem, 90vw" width="480" height="302" alt=""
+           class="mx-auto h-auto w-full max-w-md mix-blend-multiply">
+    <% } else { %>
+      <span class="icon-chip mx-auto bg-sand text-clay"><%- icon('circle-alert', 'size-5') %></span>
+    <% } %>
+
+    <h1 class="mt-8 text-3xl font-extrabold sm:text-4xl"><%= title %></h1>
+    <p class="mx-auto mt-3 max-w-md text-lg text-moss"><%= message %></p>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <% if (user) { %>
+        <%- include('partials/ui/button', { href: '/', label: 'Go home', iconName: 'arrow-right' }) %>
+        <%- include('partials/ui/button', { href: '/toolkit', label: 'Open toolkit', variant: 'secondary' }) %>
+      <% } else { %>
+        <%- include('partials/ui/button', { href: '/login', label: 'Log in', iconName: 'arrow-right' }) %>
+        <%- include('partials/ui/button', { href: '/signup', label: 'Sign up', variant: 'secondary' }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
 <%- include('partials/foot') %>

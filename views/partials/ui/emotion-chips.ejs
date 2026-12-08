@@ -1,0 +1,10 @@
+<%# A row of emotion labels. Needs: values, labelOf. Optional: tone ('ivory' | 'lime' | 'sand'), empty. %>
+<% const chipTone = { ivory: 'bg-ivory', lime: 'bg-lime', sand: 'bg-sand text-clay' }[typeof tone !== 'undefined' ? tone : 'ivory']; %>
+<% const list = Array.isArray(values) ? values : []; %>
+<% if (list.length) { %>
+  <ul role="list" class="flex flex-wrap gap-2">
+    <% list.forEach((value) => { %><li class="rounded-full px-3 py-1 text-sm font-semibold <%= chipTone %>"><%= labelOf(value) %></li><% }) %>
+  </ul>
+<% } else { %>
+  <p class="text-sm text-moss"><%= typeof empty !== 'undefined' ? empty : 'None selected' %></p>
+<% } %>

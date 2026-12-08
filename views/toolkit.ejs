@@ -1,0 +1,70 @@
+<%- include('partials/head') %>
+
+<%# Page introduction. %>
+<section aria-labelledby="toolkit-heading" class="bg-ivory">
+  <div class="container-page pb-12 pt-12 md:pb-16 md:pt-20">
+    <div class="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+      <div>
+        <p class="eyebrow"><%- icon('leaf', 'size-4') %> Toolkit</p>
+        <h1 id="toolkit-heading" class="mt-4 text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">Tools for calmer, clearer moments</h1>
+        <p class="mt-5 max-w-xl text-lg text-moss">
+          Each activity takes a few minutes. Pick the one that fits how you feel right now. Your check-ins
+          are saved so you can look back and see what helps.
+        </p>
+      </div>
+      <dl class="grid grid-cols-2 gap-4">
+        <div class="rounded-card bg-white p-5">
+          <dt class="text-sm font-semibold text-moss">Activities</dt>
+          <dd class="mt-1 text-3xl font-extrabold"><%= activities.length %></dd>
+        </div>
+        <div class="rounded-card bg-white p-5">
+          <dt class="text-sm font-semibold text-moss">Your sessions</dt>
+          <dd class="mt-1 text-3xl font-extrabold"><%= Object.values(counts).reduce((sum, count) => sum + count, 0) %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<%# The activity grid. It grows to three columns once there are more than two activities. %>
+<section aria-labelledby="activities-heading" class="bg-lime/60">
+  <div class="container-page py-16 md:py-20">
+    <h2 id="activities-heading" class="sr-only">All activities</h2>
+    <ul role="list" class="grid gap-6 md:grid-cols-2 <%= activities.length > 2 ? 'xl:grid-cols-3' : '' %>">
+      <% activities.forEach((activity) => { %>
+        <li class="flex">
+          <%- include('partials/ui/tool-card', { activity, headingLevel: 3, completedCount: counts[activity.kind] || 0 }) %>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<%# How every activity works, so new users know what to expect. %>
+<section aria-labelledby="how-heading" class="bg-ivory">
+  <div class="container-page py-16 md:py-20">
+    <p class="eyebrow"><%- icon('route', 'size-4') %> How it works</p>
+    <h2 id="how-heading" class="mt-3 text-3xl sm:text-4xl">Three simple steps</h2>
+    <ol class="mt-10 grid gap-6 md:grid-cols-3" role="list">
+      <% [
+        { iconName: 'clipboard-list', title: 'Check in', text: 'Rate how you feel before you start. It only takes a moment.' },
+        { iconName: 'wind', title: 'Practice', text: 'Follow the guided steps at your own pace. You can stop at any time.' },
+        { iconName: 'chart-no-axes-column', title: 'Review', text: 'Check in again and compare. Your results are saved to your dashboard.' }
+      ].forEach((item, index) => { %>
+        <li class="card p-6 sm:p-7">
+          <div class="flex items-center gap-3">
+            <span class="icon-chip bg-forest text-lime"><%- icon(item.iconName, 'size-5') %></span>
+            <span class="text-sm font-bold text-moss">Step <%= index + 1 %></span>
+          </div>
+          <h3 class="mt-5 text-xl"><%= item.title %></h3>
+          <p class="mt-2 text-moss"><%= item.text %></p>
+        </li>
+      <% }) %>
+    </ol>
+    <p class="mt-10">
+      <a href="/dashboard" class="link inline-flex items-center gap-1.5">See your results on the dashboard <%- icon('arrow-right', 'size-4') %></a>
+    </p>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

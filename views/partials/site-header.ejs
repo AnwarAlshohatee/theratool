@@ -1,0 +1,49 @@
+<%# Main navigation for the redesigned pages. On small screens nav.js turns the menu into a toggle. %>
+<%
+  const links = [
+    { href: '/', label: 'Home', match: (p) => p === '/' },
+    { href: '/toolkit', label: 'Toolkit', match: (p) => p.startsWith('/toolkit') },
+    { href: '/dashboard', label: 'Dashboard', match: (p) => p.startsWith('/dashboard') || p.startsWith('/sessions') },
+    { href: '/account', label: 'Account', match: (p) => p.startsWith('/account') }
+  ];
+  const linkClass = 'block rounded-full px-4 py-2 font-semibold transition-colors hover:bg-ivory-deep';
+%>
+<header class="border-b border-forest/10 bg-ivory">
+  <div class="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+    <a href="/" class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+      <span class="icon-chip size-9 rounded-lg bg-forest text-lime"><%- icon('sprout', 'size-5') %></span>
+      TheraTool
+    </a>
+
+    <% if (user) { %>
+      <button id="menu-button" type="button" class="btn btn-secondary btn-sm md:hidden" aria-expanded="false" aria-controls="site-menu" hidden>
+        <span data-icon="open"><%- icon('menu', 'size-5') %></span>
+        <span data-icon="close" hidden><%- icon('x', 'size-5') %></span>
+        <span data-label>Menu</span>
+      </button>
+
+      <nav id="site-menu" aria-label="Main navigation" class="site-menu max-md:basis-full">
+        <ul class="flex flex-col gap-1 border-forest/10 max-md:border-t max-md:pt-3 md:flex-row md:items-center">
+          <% links.forEach((link) => { const current = link.match(currentPath); %>
+            <li>
+              <a href="<%= link.href %>" class="<%= linkClass %> <%= current ? 'bg-forest text-ivory hover:bg-forest' : 'text-forest' %>" <% if (current) { %>aria-current="page"<% } %>><%= link.label %></a>
+            </li>
+          <% }) %>
+          <li class="md:ml-3">
+            <form action="/logout" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-secondary btn-sm max-md:mt-2 max-md:w-full">
+                <%- icon('log-out', 'size-4') %> Log out
+              </button>
+            </form>
+          </li>
+        </ul>
+      </nav>
+    <% } else { %>
+      <nav aria-label="Account" class="flex items-center gap-2">
+        <a href="/login" class="<%= linkClass %> <%= currentPath === '/login' ? 'bg-ivory-deep' : '' %>" <% if (currentPath === '/login') { %>aria-current="page"<% } %>>Log in</a>
+        <a href="/signup" class="btn btn-primary btn-sm">Sign up</a>
+      </nav>
+    <% } %>
+  </div>
+</header>

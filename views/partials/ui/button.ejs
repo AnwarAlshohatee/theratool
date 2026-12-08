@@ -1,0 +1,8 @@
+<%#
+  Link styled as a button. Needs: href, label. Optional: variant (primary | secondary | lime), iconName, size ('sm').
+  For form buttons use the same classes directly: class="btn btn-primary".
+%>
+<% const tone = typeof variant !== 'undefined' ? variant : 'primary'; %>
+<a href="<%= href %>" class="btn btn-<%= tone %><%= typeof size !== 'undefined' && size === 'sm' ? ' btn-sm' : '' %>">
+  <%= label %><% if (typeof iconName !== 'undefined' && iconName) { %> <%- icon(iconName, 'size-5') %><% } %>
+</a>

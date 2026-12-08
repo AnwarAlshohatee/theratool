@@ -1,0 +1,25 @@
+<%#
+  A labelled text input. Needs: id, label. Optional: name, type ('text'), value, autocomplete, hint,
+  required, minlength, maxlength, readonly, invalid (marks it for screen readers when the form was rejected).
+%>
+<%
+  const fieldType = typeof type !== 'undefined' ? type : 'text';
+  const hintId = typeof hint !== 'undefined' && hint ? id + '-hint' : '';
+  const opt = (key) => [undefined, null, false, ''].includes(locals[key]) ? null : locals[key];
+  const hasValue = typeof value !== 'undefined' && value !== null;
+%>
+<div>
+  <label for="<%= id %>" class="block font-semibold"><%= label %></label>
+  <input id="<%= id %>" type="<%= fieldType %>"
+    <% if (opt('name')) { %>name="<%= name %>"<% } %>
+    <% if (hasValue) { %>value="<%= value %>"<% } %>
+    <% if (opt('autocomplete')) { %>autocomplete="<%= autocomplete %>"<% } %>
+    <% if (opt('minlength')) { %>minlength="<%= minlength %>"<% } %>
+    <% if (opt('maxlength')) { %>maxlength="<%= maxlength %>"<% } %>
+    <% if (opt('required')) { %>required<% } %>
+    <% if (opt('readonly')) { %>readonly<% } %>
+    <% if (opt('invalid')) { %>aria-invalid="true"<% } %>
+    <% if (hintId) { %>aria-describedby="<%= hintId %>"<% } %>
+    class="mt-2 block w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-base focus:border-forest aria-invalid:border-clay read-only:bg-ivory read-only:text-moss">
+  <% if (hintId) { %><p id="<%= hintId %>" class="mt-1.5 text-sm text-moss"><%= hint %></p><% } %>
+</div>

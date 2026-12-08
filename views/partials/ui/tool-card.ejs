@@ -1,0 +1,34 @@
+<%# One activity from config/activities.js. Needs: activity. Optional: headingLevel (default 3), completedCount. %>
+<% const level = typeof headingLevel !== 'undefined' ? headingLevel : 3; %>
+<article class="card flex w-full flex-col overflow-hidden">
+  <img src="<%= activity.image.src %>-480.webp"
+       srcset="<%= activity.image.src %>-480.webp 480w, <%= activity.image.src %>-960.webp 960w"
+       sizes="(min-width: 768px) 40vw, 100vw"
+       alt="<%= activity.image.alt %>" width="960" height="720" loading="lazy"
+       class="aspect-[16/10] w-full object-cover" style="object-position: <%= activity.image.position || 'center' %>">
+  <div class="flex flex-1 flex-col p-6 sm:p-7">
+    <div class="flex items-center justify-between gap-3">
+      <span class="icon-chip bg-sand text-clay"><%- icon(activity.icon, 'size-5') %></span>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-ivory px-3 py-1 text-sm font-semibold text-moss">
+        <%- icon('clock', 'size-4') %> <%= activity.duration %>
+      </span>
+    </div>
+    <h<%= level %> class="mt-5 text-2xl"><%= activity.title %></h<%= level %>>
+    <p class="mt-2 text-moss"><%= activity.description %></p>
+    <p class="mt-4 flex items-start gap-2 text-sm">
+      <%- icon('target', 'mt-0.5 size-4 shrink-0 text-leaf') %>
+      <span><span class="font-semibold">Purpose:</span> <%= activity.purpose %></span>
+    </p>
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-6">
+      <a href="<%= activity.url %>" class="btn btn-primary w-full sm:w-auto">
+        Start <%= activity.title.toLowerCase() %> <%- icon('arrow-right', 'size-5') %>
+      </a>
+      <% if (typeof completedCount !== 'undefined') { %>
+        <p class="flex items-center gap-1.5 text-sm text-moss">
+          <%- icon(completedCount ? 'circle-check' : 'sprout', 'size-4 text-leaf') %>
+          <%= completedCount ? 'Completed ' + plural(completedCount, 'time') : 'Not tried yet' %>
+        </p>
+      <% } %>
+    </div>
+  </div>
+</article>

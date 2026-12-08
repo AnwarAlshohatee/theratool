@@ -1,28 +1,194 @@
 <%- include('partials/head') %>
-<h1>Dashboard</h1>
-<% if (saved) { %>
-  <p role="status">Breathing session saved.</p>
+
+<%# 1. Overview numbers. %>
+<section aria-labelledby="dashboard-heading" class="bg-ivory">
+  <div class="container-page pb-14 pt-12 md:pb-20 md:pt-20">
+    <p class="eyebrow"><%- icon('chart-no-axes-column', 'size-4') %> Dashboard</p>
+    <h1 id="dashboard-heading" class="mt-4 text-4xl font-extrabold leading-[1.08] sm:text-5xl">Your progress</h1>
+    <p class="mt-4 max-w-2xl text-lg text-moss">Everything here comes from the sessions you've completed. Nothing is estimated.</p>
+    <% if (deleted) { %>
+      <p role="status" class="mt-6 flex items-center gap-2 rounded-xl bg-lime/70 px-4 py-3 font-medium">
+        <%- icon('circle-check', 'size-5 text-leaf') %> Session deleted. Your progress has been updated.
+      </p>
+    <% } %>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <%- include('partials/ui/stat-card', { tone: 'white', label: 'Current streak', value: plural(streaks.current, 'day'), iconName: 'flame',
+            note: streaks.practicedToday ? 'You practiced today' : streaks.current ? 'Practice today to keep it' : '' }) %>
+      <%- include('partials/ui/stat-card', { tone: 'white', label: 'Longest streak', value: plural(streaks.longest, 'day'), iconName: 'trophy' }) %>
+      <%- include('partials/ui/stat-card', { tone: 'white', label: 'Sessions completed', value: totalSessions, iconName: 'circle-check' }) %>
+      <%- include('partials/ui/stat-card', { tone: 'white', label: 'Total practice time', value: formatDuration(totalSeconds), iconName: 'timer' }) %>
+    </div>
+  </div>
+</section>
+
+<% if (!totalSessions) { %>
+  <section aria-labelledby="empty-heading" class="border-t border-forest/10 bg-white">
+    <div class="container-page py-16 md:py-20">
+      <div class="card flex flex-col items-start gap-5 bg-ivory p-8 sm:flex-row sm:items-center">
+        <span class="icon-chip bg-lime text-forest"><%- icon('sprout', 'size-5') %></span>
+        <div class="flex-1">
+          <h2 id="empty-heading" class="text-xl">Your charts will appear here</h2>
+          <p class="mt-1 text-moss">Complete an activity and your check-ins will show up as before-and-after comparisons and trends.</p>
+        </div>
+        <%- include('partials/ui/button', { href: '/toolkit', label: 'Browse the toolkit', iconName: 'arrow-right' }) %>
+      </div>
+    </div>
+  </section>
 <% } %>
 
-<h2>Your profile</h2>
-<p><%= user.name %><br><%= user.email %></p>
-<p>Completed sessions: <strong class="session-count"><%= total %></strong></p>
+<%# 2. Deep Breathing: average before and after for each measure. %>
+<% if (averages.count) { %>
+  <section aria-labelledby="averages-heading" class="border-y border-forest/10 bg-white">
+    <div class="container-page py-16 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="eyebrow"><%- icon('wind', 'size-4') %> Deep Breathing</p>
+          <h2 id="averages-heading" class="mt-3 text-3xl sm:text-4xl">Average before and after</h2>
+          <p class="mt-3 max-w-xl text-moss">
+            Across <%= plural(averages.count, 'session') %> with both check-ins, on a scale of 0 to 10.
+          </p>
+        </div>
+        <%- include('partials/ui/chart-legend') %>
+      </div>
 
-<h2>Recent sessions</h2>
-<% if (!sessions.length) { %>
-  <p>Your first completed session will show up here.</p>
-<% } else { %>
-  <ul class="entries">
-    <% sessions.forEach((session) => { %>
-      <li class="session-row">
-        <h3><%= session.activity %></h3>
-        <p><time datetime="<%= session.completedAt.toISOString() %>"><%= session.completedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) %></time> · <%= Math.floor(session.durationSeconds / 60) %>m <%= session.durationSeconds % 60 %>s</p>
-        <p>Before: <%= tensionLabels[session.tensionBefore - 1] %></p>
-        <p>After: <%= tensionLabels[session.tensionAfter - 1] %></p>
-      </li>
-    <% }) %>
-  </ul>
+      <ul role="list" class="mt-10 grid gap-4 md:grid-cols-2">
+        <% averages.measures.forEach((measure) => { %>
+          <li class="rounded-card bg-ivory p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg"><%= measure.label %></h3>
+                <p class="text-sm text-moss"><%= measure.higherIsBetter ? 'Higher' : 'Lower' %> is calmer</p>
+              </div>
+              <%- include('partials/ui/change-badge', { change: measure.change, higherIsBetter: measure.higherIsBetter, decimals: 1 }) %>
+            </div>
+            <div class="mt-5"><%- include('partials/ui/compare-bars', { before: measure.before, after: measure.after, decimals: 1 }) %></div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </section>
+
+  <%# 3. Deep Breathing over time: one small chart per measure. %>
+  <section aria-labelledby="trend-heading" class="bg-ivory">
+    <div class="container-page py-16 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="eyebrow"><%- icon('trending-up', 'size-4') %> Over time</p>
+          <h2 id="trend-heading" class="mt-3 text-3xl sm:text-4xl">Progress over time</h2>
+          <p class="mt-3 max-w-xl text-moss">
+            Your <%= trendCount === 1 ? 'Deep Breathing session' : 'latest ' + trendCount + ' Deep Breathing sessions' %>, oldest on the left.
+            <span class="max-md:hidden">Hover over a chart to see each session.</span>
+          </p>
+        </div>
+        <%- include('partials/ui/chart-legend') %>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <% breathingCharts.forEach((measure) => { %>
+          <article class="card p-4 sm:p-6" aria-labelledby="trend-<%= measure.key %>">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 id="trend-<%= measure.key %>" class="text-lg"><%= measure.label %></h3>
+              <span class="text-sm text-moss"><%= measure.higherIsBetter ? 'Higher' : 'Lower' %> is calmer</span>
+            </div>
+            <div class="mt-4">
+              <%- include('partials/ui/line-chart', {
+                id: 'chart-' + measure.key, chart: measure.chart, points: measure.points,
+                title: measure.label + ' before and after each Deep Breathing session',
+                summary: `${measure.points.length} sessions. Average before ${measure.before.toFixed(1)}, average after ${measure.after.toFixed(1)}, on a 0 to 10 scale.`
+              }) %>
+            </div>
+            <details class="group mt-4 border-t border-forest/10 pt-3">
+              <summary class="cursor-pointer text-sm font-semibold text-leaf">Show as table</summary>
+              <div class="mt-3 max-h-64 overflow-auto">
+                <table class="w-full text-left text-sm">
+                  <caption class="sr-only"><%= measure.label %> by session</caption>
+                  <thead class="text-moss"><tr><th scope="col" class="py-1.5 font-semibold">Date</th><th scope="col" class="py-1.5 font-semibold">Before</th><th scope="col" class="py-1.5 font-semibold">After</th></tr></thead>
+                  <tbody class="divide-y divide-forest/10 tabular-nums">
+                    <% measure.points.slice().reverse().forEach((point) => { %>
+                      <tr><th scope="row" class="py-1.5 font-medium"><a class="link font-medium" href="<%= point.url %>"><%= point.label %></a></th><td><%= point.before %></td><td><%= point.after %></td></tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
 <% } %>
-<p><a href="/activities">Browse activities</a></p>
-<script src="/js/dashboard.js" defer></script>
+
+<%# 4. Cognitive Reframing: emotional intensity. %>
+<% if (reframeSummary) { %>
+  <section aria-labelledby="reframe-heading" class="border-y border-forest/10 bg-white">
+    <div class="container-page py-16 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="eyebrow"><%- icon('brain', 'size-4') %> Cognitive Reframing</p>
+          <h2 id="reframe-heading" class="mt-3 text-3xl sm:text-4xl">Emotional intensity</h2>
+          <p class="mt-3 max-w-xl text-moss">How strong the emotion felt before and after reframing, across <%= plural(reframeSummary.count, 'session') %>.</p>
+        </div>
+        <%- include('partials/ui/chart-legend') %>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+        <div class="rounded-card bg-ivory p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-lg">Average intensity</h3>
+              <p class="text-sm text-moss">Lower is calmer</p>
+            </div>
+            <%- include('partials/ui/change-badge', { change: reframeSummary.after - reframeSummary.before, higherIsBetter: false, decimals: 1 }) %>
+          </div>
+          <div class="mt-5"><%- include('partials/ui/compare-bars', { before: reframeSummary.before, after: reframeSummary.after, decimals: 1 }) %></div>
+        </div>
+        <article class="card p-4 sm:p-6" aria-labelledby="reframe-trend-heading">
+          <h3 id="reframe-trend-heading" class="text-lg">Intensity over time</h3>
+          <div class="mt-4">
+            <%- include('partials/ui/line-chart', {
+              id: 'chart-reframe', chart: reframeSummary.chart, points: reframeSummary.points,
+              title: 'Emotional intensity before and after each Cognitive Reframing session',
+              summary: `${reframeSummary.points.length} sessions. Average before ${reframeSummary.before.toFixed(1)}, average after ${reframeSummary.after.toFixed(1)}, on a 0 to 10 scale.`
+            }) %>
+          </div>
+          <details class="mt-4 border-t border-forest/10 pt-3">
+            <summary class="cursor-pointer text-sm font-semibold text-leaf">Show as table</summary>
+            <div class="mt-3 max-h-64 overflow-auto">
+              <table class="w-full text-left text-sm">
+                <caption class="sr-only">Emotional intensity by session</caption>
+                <thead class="text-moss"><tr><th scope="col" class="py-1.5 font-semibold">Date</th><th scope="col" class="py-1.5 font-semibold">Emotion</th><th scope="col" class="py-1.5 font-semibold">Before</th><th scope="col" class="py-1.5 font-semibold">After</th></tr></thead>
+                <tbody class="divide-y divide-forest/10 tabular-nums">
+                  <% reframeSummary.points.slice().reverse().forEach((point) => { %>
+                    <tr><th scope="row" class="py-1.5 font-medium"><a class="link font-medium" href="<%= point.url %>"><%= point.label %></a></th><td><%= point.emotion %></td><td><%= point.before %></td><td><%= point.after %></td></tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<%# 5. Recent session history with review links. %>
+<% if (recent.length) { %>
+  <section aria-labelledby="history-heading" class="bg-ivory">
+    <div class="container-page py-16 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow"><%- icon('history', 'size-4') %> History</p>
+          <h2 id="history-heading" class="mt-3 text-3xl sm:text-4xl">Recent sessions</h2>
+        </div>
+        <% if (totalSessions > recent.length) { %>
+          <p class="text-sm text-moss">Showing your latest <%= recent.length %> of <%= totalSessions %>.</p>
+        <% } %>
+      </div>
+      <div class="mt-8"><%- include('partials/ui/session-list', { sessions: recent }) %></div>
+    </div>
+  </section>
+<% } %>
+
+<script src="/js/charts.js" defer></script>
 <%- include('partials/foot') %>

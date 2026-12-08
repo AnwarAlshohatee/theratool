@@ -1,0 +1,10 @@
+<%# Delete link for a review page. Needs: kind, session. %>
+<section aria-labelledby="manage-heading" class="mt-8 flex flex-col gap-4 rounded-card border border-forest/10 p-6 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h2 id="manage-heading" class="text-lg">Manage this session</h2>
+    <p class="text-sm text-moss">Deleting removes it from your history, streaks and charts.</p>
+  </div>
+  <a href="/sessions/<%= kind %>/<%= session._id %>/delete" class="btn btn-secondary btn-sm border-clay/40 text-clay hover:border-clay hover:bg-sand">
+    <%- icon('trash-2', 'size-4') %> Delete this session
+  </a>
+</section>

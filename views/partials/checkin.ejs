@@ -1,0 +1,36 @@
+<%# The Deep Breathing check-in, used before and after. Needs: checkin, prefix. %>
+<div class="space-y-8">
+  <% checkin.measures.forEach((measure) => { %>
+    <%- include('rating', {
+      name: measure.key, id: prefix + '-' + measure.key, question: measure.question,
+      low: measure.low, high: measure.high, min: checkin.scale.min, max: checkin.scale.max
+    }) %>
+  <% }) %>
+
+  <fieldset class="emotion-options" data-max="<%= checkin.maxEmotions %>">
+    <legend class="text-base font-bold text-forest sm:text-lg">
+      Which emotions are you noticing?
+      <span class="block text-sm font-normal text-moss sm:inline">Optional, choose up to <%= checkin.maxEmotions %>.</span>
+    </legend>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <% checkin.emotions.forEach((emotion) => { %>
+        <label class="relative">
+          <input type="checkbox" name="emotions" value="<%= emotion.value %>" class="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed">
+          <span class="pointer-events-none inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-white px-4 py-2 text-sm font-semibold transition-colors peer-hover:border-forest/50 peer-checked:border-forest peer-checked:bg-lime peer-disabled:opacity-45 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-leaf [&_svg]:hidden peer-checked:[&_svg]:block">
+            <%- icon('check', 'size-4') %><%= emotion.label %>
+          </span>
+        </label>
+      <% }) %>
+    </div>
+  </fieldset>
+
+  <div>
+    <label for="<%= prefix %>-reflection" class="text-base font-bold text-forest sm:text-lg">
+      Anything you'd like to note?
+      <span class="block text-sm font-normal text-moss sm:inline">Optional.</span>
+    </label>
+    <textarea id="<%= prefix %>-reflection" name="reflection" rows="3" maxlength="<%= checkin.reflectionMaxLength %>"
+              class="mt-3 block w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-base placeholder:text-moss/70 focus:border-forest"
+              placeholder="<%= prefix === 'before' ? 'What’s on your mind?' : 'What did you notice?' %>"></textarea>
+  </div>
+</div>

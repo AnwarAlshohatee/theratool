@@ -1,0 +1,92 @@
+/*
+  TheraTool design system: Tailwind source.
+  Build with `npm run build:css` (writes public/css/app.css). Colours and type live only here.
+*/
+@import "tailwindcss" source(none);
+@source "../views";
+@source "../public/js";
+@source "../config";
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope-latin.woff2") format("woff2-variations"), url("/fonts/manrope-latin.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Palette */
+  --color-ivory: #FCF8E7;
+  --color-ivory-deep: #F4EED3;   /* borders and dividers on ivory */
+  --color-forest: #162D19;       /* text, dark sections, primary buttons */
+  --color-leaf: #365D36;         /* links, active states */
+  --color-moss: #5B6B57;         /* secondary text (AA on ivory and white) */
+  --color-lime: #F1FFA6;
+  --color-lime-deep: #E2F27F;    /* hover on lime */
+  --color-terracotta: #BD8465;   /* decorative accents only */
+  --color-clay: #8A5638;         /* terracotta that is safe for text */
+  --color-sand: #F6E9DE;         /* soft terracotta tint for icon chips */
+
+  /* Chart series. Checked with the dataviz validator on white: CVD ΔE 15.2, contrast >= 3:1. */
+  --color-chart-before: #D08048;
+  --color-chart-after: #1F6629;
+
+  --radius-card: 1rem;
+  --shadow-soft: 0 1px 2px rgb(22 45 25 / 0.04), 0 8px 24px -12px rgb(22 45 25 / 0.12);
+}
+
+@layer base {
+  html { @apply bg-ivory text-forest antialiased; scroll-behavior: smooth; }
+  body { @apply font-sans text-base leading-relaxed; }
+  h1, h2, h3 { @apply font-bold tracking-tight text-forest; text-wrap: balance; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-leaf; }
+  ::selection { @apply bg-lime text-forest; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-leaf; }
+
+  /* Buttons: one shape, three tones. See views/partials/ui/button.ejs. */
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply bg-forest text-ivory hover:bg-leaf; }
+  .btn-secondary { @apply border border-forest/25 bg-transparent text-forest hover:border-forest hover:bg-white; }
+  .btn-lime { @apply bg-lime text-forest hover:bg-lime-deep; }
+  .btn-sm { @apply px-4 py-2 text-sm; }
+
+  .card { @apply rounded-card border border-forest/10 bg-white; }
+  .icon-chip { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl; }
+  .link { @apply font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf; }
+}
+
+/* Mobile menu: collapsed only once nav.js has loaded, so it still works without JavaScript. */
+@media (width < 48rem) {
+  .site-menu[data-collapsed] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Deep Breathing orb. breathing.js scales it with the breath; data-phase tints the hold. */
+.breathing-orb {
+  width: 11rem;
+  height: 11rem;
+  border-radius: 9999px;
+  background-color: var(--color-leaf);
+  box-shadow: 0 0 0 1.25rem rgb(54 93 54 / 0.14), 0 0 0 2.5rem rgb(54 93 54 / 0.07);
+  transform: scale(0.75);
+  transition: transform 100ms linear, background-color 800ms ease;
+  will-change: transform;
+}
+.breathing-orb[data-phase="hold"] { background-color: var(--color-forest); }
+@media (width >= 40rem) {
+  .breathing-orb { width: 14rem; height: 14rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breathing-orb { transform: none !important; }
+}

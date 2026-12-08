@@ -1,0 +1,6 @@
+<%# A message after a form is submitted. Needs: message. Optional: tone ('error' | 'success'). %>
+<% const isError = typeof tone === 'undefined' || tone === 'error'; %>
+<p role="<%= isError ? 'alert' : 'status' %>"
+   class="flex items-start gap-2 rounded-xl px-4 py-3 font-medium <%= isError ? 'border border-clay/30 bg-sand text-clay' : 'bg-lime/70 text-forest' %>">
+  <%- icon(isError ? 'circle-alert' : 'circle-check', 'mt-0.5 size-5 shrink-0') %> <span><%= message %></span>
+</p>

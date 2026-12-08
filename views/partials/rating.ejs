@@ -1,0 +1,18 @@
+<%#
+  A labeled 0–10 scale of radio buttons. Needs: name, id, question, low, high, min, max.
+%>
+<fieldset aria-describedby="<%= id %>-ends">
+  <legend class="text-base font-bold text-forest sm:text-lg"><%= question %></legend>
+  <div class="mt-3 grid grid-cols-11 gap-[3px] sm:gap-1.5">
+    <% for (let value = min; value <= max; value++) { %>
+      <label class="relative block">
+        <input type="radio" name="<%= name %>" value="<%= value %>" required class="peer absolute inset-0 size-full cursor-pointer opacity-0">
+        <span class="pointer-events-none flex h-11 items-center justify-center rounded-lg border border-forest/15 bg-white text-sm font-bold tabular-nums text-forest transition-colors peer-hover:border-forest/50 peer-checked:border-forest peer-checked:bg-forest peer-checked:text-lime peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-leaf sm:h-12 sm:text-base"><%= value %></span>
+      </label>
+    <% } %>
+  </div>
+  <p class="mt-2 flex justify-between gap-4 text-sm text-moss" id="<%= id %>-ends">
+    <span><%= min %> = <%= low %></span>
+    <span class="text-right"><%= max %> = <%= high %></span>
+  </p>
+</fieldset>

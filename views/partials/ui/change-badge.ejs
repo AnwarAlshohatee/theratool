@@ -1,0 +1,12 @@
+<%#
+  How a rating moved. Needs: change (number or null), higherIsBetter. Optional: decimals (default 0).
+  Wording carries the meaning, so colour is never the only cue.
+%>
+<%
+  const places = typeof decimals !== 'undefined' ? decimals : 0;
+  const rounded = change === null ? null : Number(change.toFixed(places));
+  const improved = rounded !== null && rounded !== 0 && (rounded > 0) === higherIsBetter;
+  const tone = rounded === null || rounded === 0 ? 'bg-ivory text-moss' : improved ? 'bg-lime text-forest' : 'bg-sand text-clay';
+  const text = rounded === null ? 'No data' : rounded === 0 ? 'No change' : `${formatChange(rounded)} · ${improved ? 'eased' : 'increased'}`;
+%>
+<span class="inline-flex shrink-0 items-center rounded-full px-3 py-1 text-sm font-semibold tabular-nums <%= tone %>"><%= text %></span>

@@ -1,0 +1,125 @@
+<%- include('../partials/head') %>
+<div class="bg-ivory">
+  <div class="container-page max-w-4xl pb-16 pt-8 md:pb-24 md:pt-12">
+    <%- include('../partials/ui/session-header', { activity, session, durationNote: ' of breathing' }) %>
+
+    <% if (hasCheckIns) { %>
+      <%# Measurable changes at a glance. Counts come straight from this session's two check-ins. %>
+      <section aria-labelledby="summary-heading" class="mt-10">
+        <h2 id="summary-heading" class="sr-only">Summary</h2>
+        <dl class="grid grid-cols-3 gap-3 sm:gap-4">
+          <div class="rounded-card bg-lime p-4 sm:p-5">
+            <dt class="text-sm font-semibold">Eased</dt>
+            <dd class="mt-1 text-3xl font-extrabold"><%= tally.eased %><span class="text-base font-semibold text-moss"> of <%= changes.length %></span></dd>
+          </div>
+          <div class="rounded-card bg-white p-4 sm:p-5">
+            <dt class="text-sm font-semibold text-moss">No change</dt>
+            <dd class="mt-1 text-3xl font-extrabold"><%= tally.unchanged %></dd>
+          </div>
+          <div class="rounded-card bg-white p-4 sm:p-5">
+            <dt class="text-sm font-semibold text-moss">Increased</dt>
+            <dd class="mt-1 text-3xl font-extrabold"><%= tally.increased %></dd>
+          </div>
+        </dl>
+      </section>
+
+      <%# Before-and-after ratings for each measure. %>
+      <section aria-labelledby="ratings-heading" class="card mt-6 p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="ratings-heading" class="text-2xl">Before and after</h2>
+            <p class="mt-1 text-moss">Your ratings on a scale of 0 to 10.</p>
+          </div>
+          <%- include('../partials/ui/chart-legend') %>
+        </div>
+        <ul role="list" class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          <% changes.forEach((item) => { %>
+            <li>
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-lg"><%= item.label %></h3>
+                  <p class="text-sm text-moss"><%= item.higherIsBetter ? 'Higher' : 'Lower' %> is calmer</p>
+                </div>
+                <%- include('../partials/ui/change-badge', { change: item.change, higherIsBetter: item.higherIsBetter }) %>
+              </div>
+              <div class="mt-4"><%- include('../partials/ui/compare-bars', { before: item.before, after: item.after }) %></div>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+
+      <%# How the emotions noted changed between check-ins. %>
+      <section aria-labelledby="emotions-heading" class="card mt-6 p-6 sm:p-8">
+        <h2 id="emotions-heading" class="text-2xl">Emotions</h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+          <div>
+            <h3 class="text-sm font-semibold text-moss">Before</h3>
+            <div class="mt-2"><%- include('../partials/ui/emotion-chips', { values: session.before.emotions, labelOf: emotionLabel }) %></div>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-moss">After</h3>
+            <div class="mt-2"><%- include('../partials/ui/emotion-chips', { values: session.after.emotions, labelOf: emotionLabel }) %></div>
+          </div>
+        </div>
+        <% if (emotions.eased.length || emotions.added.length) { %>
+          <div class="mt-6 grid gap-6 border-t border-forest/10 pt-6 sm:grid-cols-2">
+            <% if (emotions.eased.length) { %>
+              <div>
+                <h3 class="flex items-center gap-1.5 text-sm font-semibold"><%- icon('circle-check', 'size-4 text-leaf') %> No longer noted</h3>
+                <div class="mt-2"><%- include('../partials/ui/emotion-chips', { values: emotions.eased, labelOf: emotionLabel, tone: 'lime' }) %></div>
+              </div>
+            <% } %>
+            <% if (emotions.added.length) { %>
+              <div>
+                <h3 class="flex items-center gap-1.5 text-sm font-semibold"><%- icon('plus', 'size-4 text-clay') %> Newly noted</h3>
+                <div class="mt-2"><%- include('../partials/ui/emotion-chips', { values: emotions.added, labelOf: emotionLabel, tone: 'sand' }) %></div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </section>
+
+      <%# The optional notes from each check-in. %>
+      <section aria-labelledby="reflections-heading" class="mt-6">
+        <h2 id="reflections-heading" class="text-2xl">Your reflections</h2>
+        <% if (!session.before.reflection && !session.after.reflection) { %>
+          <p class="card mt-4 p-6 text-moss">You didn't add a reflection for this session. That's completely fine.</p>
+        <% } else { %>
+          <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <% [['Before breathing', session.before.reflection], ['After breathing', session.after.reflection]].forEach(([label, text]) => { %>
+              <figure class="card p-6">
+                <figcaption class="text-sm font-semibold text-moss"><%= label %></figcaption>
+                <% if (text) { %>
+                  <blockquote class="mt-3 whitespace-pre-wrap border-l-4 border-terracotta pl-4 text-lg leading-relaxed"><%= text %></blockquote>
+                <% } else { %>
+                  <p class="mt-3 text-moss">No note added.</p>
+                <% } %>
+              </figure>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    <% } else if (legacy) { %>
+      <%# Sessions saved before the four-measure check-in. %>
+      <section aria-labelledby="legacy-heading" class="card mt-10 p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <h2 id="legacy-heading" class="text-2xl">Tension</h2>
+          <%- include('../partials/ui/change-badge', { change: legacy.change, higherIsBetter: false }) %>
+        </div>
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl bg-ivory p-4"><dt class="text-sm font-semibold text-moss">Before</dt><dd class="mt-1 text-xl font-bold"><%= legacy.before %></dd></div>
+          <div class="rounded-xl bg-ivory p-4"><dt class="text-sm font-semibold text-moss">After</dt><dd class="mt-1 text-xl font-bold"><%= legacy.after %></dd></div>
+        </dl>
+        <p class="mt-6 text-sm text-moss">This session was saved with an earlier, single tension check-in, so it isn't included in your averages or charts.</p>
+      </section>
+    <% } else { %>
+      <section class="card mt-10 p-6 sm:p-8">
+        <h2 class="text-2xl">Ratings unavailable</h2>
+        <p class="mt-2 text-moss">Detailed ratings aren't available for this session. It was saved in a format this version of TheraTool doesn't read, so it isn't included in your averages or charts.</p>
+      </section>
+    <% } %>
+
+    <%- include('../partials/ui/manage-session', { kind: 'breathing', session }) %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

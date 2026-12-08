@@ -1,0 +1,44 @@
+<%#
+  Before/after line chart drawn on the server. Needs: id, chart (from services/charts.js lineChart),
+  title, summary (one-sentence description for screen readers), points: [{ label, before, after, url }].
+  charts.js adds the hover crosshair and tooltip; the table next to each chart carries the same data.
+%>
+<% const seriesClass = { before: 'stroke-chart-before', after: 'stroke-chart-after' }; %>
+<% const fillClass = { before: 'fill-chart-before', after: 'fill-chart-after' }; %>
+<figure class="relative" data-chart>
+  <svg viewBox="0 0 <%= chart.width %> <%= chart.height %>" class="block h-auto w-full overflow-visible" role="img" aria-labelledby="<%= id %>-title <%= id %>-desc">
+    <title id="<%= id %>-title"><%= title %></title>
+    <desc id="<%= id %>-desc"><%= summary %></desc>
+
+    <% chart.ticks.forEach((tick) => { %>
+      <line x1="<%= chart.plot.left %>" x2="<%= chart.plot.right %>" y1="<%= tick.y %>" y2="<%= tick.y %>" class="stroke-forest/10" stroke-width="1" />
+      <text x="<%= chart.plot.left - 8 %>" y="<%= tick.y %>" text-anchor="end" dominant-baseline="middle" class="fill-moss text-[11px] tabular-nums"><%= tick.value %></text>
+    <% }) %>
+    <text x="<%= chart.plot.left %>" y="<%= chart.height - 6 %>" class="fill-moss text-[11px]"><%= points[0].label %></text>
+    <% if (points.length > 1) { %>
+      <text x="<%= chart.plot.right %>" y="<%= chart.height - 6 %>" text-anchor="end" class="fill-moss text-[11px]"><%= points[points.length - 1].label %></text>
+    <% } %>
+
+    <line data-crosshair x1="0" x2="0" y1="<%= chart.plot.top %>" y2="<%= chart.plot.bottom %>" class="stroke-forest/30" stroke-width="1" visibility="hidden" />
+
+    <% chart.lines.forEach((line) => { %>
+      <% if (line.points.length > 1) { %>
+        <path d="<%= line.path %>" fill="none" class="<%= seriesClass[line.key] %>" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <% } %>
+      <% line.points.forEach((point) => { %>
+        <circle cx="<%= point.x %>" cy="<%= point.y %>" r="4" class="<%= fillClass[line.key] %> stroke-white" stroke-width="2" />
+      <% }) %>
+    <% }) %>
+
+    <% chart.ends.forEach((end) => { %>
+      <text x="<%= chart.endX %>" y="<%= end.y %>" dominant-baseline="middle" class="fill-forest text-[12px] font-semibold"><%= end.key === 'before' ? 'Before' : 'After' %></text>
+    <% }) %>
+
+    <% chart.columns.forEach((column) => { const point = points[column.index]; %>
+      <rect x="<%= column.x %>" y="<%= chart.plot.top - 8 %>" width="<%= column.width %>" height="<%= chart.plot.bottom - chart.plot.top + 16 %>"
+            fill="transparent" data-column data-cx="<%= column.cx %>"
+            data-title="<%= point.label %>" data-before="<%= point.before %>" data-after="<%= point.after %>" />
+    <% }) %>
+  </svg>
+  <div data-tooltip hidden class="pointer-events-none absolute z-10 min-w-36 rounded-xl border border-forest/10 bg-white px-3 py-2 text-sm shadow-soft"></div>
+</figure>
