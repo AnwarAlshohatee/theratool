@@ -1,3 +1,4 @@
+
 # TheraTool
 
 TheraTool is a web app for practising short therapeutic activities and seeing how they help over time.
