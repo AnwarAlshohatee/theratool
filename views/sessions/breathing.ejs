@@ -3,6 +3,25 @@
   <div class="container-page max-w-4xl pb-16 pt-8 md:pb-24 md:pt-12">
     <%- include('../partials/ui/session-header', { activity, session, durationNote: ' of breathing' }) %>
 
+    <%# Practice facts. Rounds and the audio/camera options were added later, so older records skip them. %>
+    <% const p = insights.practice; %>
+    <% if (p.rounds !== null) { %>
+      <ul role="list" class="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold">
+        <li class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5">
+          <%- icon('wind', 'size-4 text-leaf') %> <%= plural(p.rounds, 'round') %> completed<% if (p.extraRounds) { %> (<%= p.extraRounds %> extra)<% } %>
+        </li>
+        <li class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5">
+          <%- icon(p.ambientSound ? 'volume-2' : 'volume-x', 'size-4 text-leaf') %> <%= p.ambientSound ? 'Background sound' : 'No background sound' %>
+        </li>
+        <li class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5">
+          <%- icon(p.cameraUsed ? 'camera' : 'camera-off', 'size-4 text-leaf') %> <%= p.cameraUsed ? 'Camera tips on' : 'Camera off' %>
+        </li>
+        <% if (p.incomplete) { %>
+          <li class="rounded-full bg-sand px-3 py-1.5 text-clay">Short practice · not counted toward your streak</li>
+        <% } %>
+      </ul>
+    <% } %>
+
     <% if (hasCheckIns) { %>
       <%# Measurable changes at a glance. Counts come straight from this session's two check-ins. %>
       <section aria-labelledby="summary-heading" class="mt-10">
@@ -118,6 +137,44 @@
         <p class="mt-2 text-moss">Detailed ratings aren't available for this session. It was saved in a format this version of TheraTool doesn't read, so it isn't included in your averages or charts.</p>
       </section>
     <% } %>
+
+    <%# Camera summary: counts only, measured in the browser during practice. %>
+    <% if (insights.tracking) { %>
+      <section aria-labelledby="camera-heading" class="card mt-6 p-6 sm:p-8">
+        <h2 id="camera-heading" class="flex items-center gap-2 text-2xl"><%- icon('camera', 'size-6 text-leaf') %> Camera summary</h2>
+        <p class="mt-1 text-sm text-moss">Estimates from the camera during your practice. No video or images were recorded or saved.</p>
+        <dl class="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <% insights.tracking.forEach((row) => { %>
+            <div class="flex items-baseline justify-between gap-4 border-b border-forest/10 pb-2">
+              <dt class="text-moss"><%= row.label %></dt>
+              <dd class="text-right font-bold"><%= row.value %></dd>
+            </div>
+          <% }) %>
+        </dl>
+      </section>
+    <% } %>
+
+    <%# What was noticed and what to try next: plain rules in services/insights.js. %>
+    <section aria-labelledby="next-heading" class="mt-6 grid gap-6 <%= insights.patterns.length ? 'md:grid-cols-2' : '' %>">
+      <% if (insights.patterns.length) { %>
+        <div class="card p-6 sm:p-8">
+          <h2 class="text-2xl">What we noticed</h2>
+          <ul role="list" class="mt-4 space-y-3">
+            <% insights.patterns.forEach((text) => { %>
+              <li class="flex items-start gap-2"><%- icon('circle-check', 'mt-0.5 size-5 shrink-0 text-leaf') %> <span><%= text %></span></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+      <div class="rounded-card bg-lime p-6 sm:p-8">
+        <h2 id="next-heading" class="text-2xl">For next time</h2>
+        <ul role="list" class="mt-4 space-y-3">
+          <% insights.recommendations.forEach((text) => { %>
+            <li class="flex items-start gap-2"><%- icon('sprout', 'mt-0.5 size-5 shrink-0 text-leaf') %> <span><%= text %></span></li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
 
     <%- include('../partials/ui/manage-session', { kind: 'breathing', session }) %>
   </div>

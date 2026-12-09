@@ -9,6 +9,8 @@
           <span class="block text-sm text-moss">
             <time datetime="<%= session.completedAt.toISOString() %>"><%= formatDateTime(session.completedAt, timeZone) %></time>
             · <%= formatDuration(session.durationSeconds) %>
+            <%# Short practice that stopped before the minimum rounds. Neutral wording on purpose. %>
+            <% if (session.incomplete) { %>· Short practice<% } %>
           </span>
         </span>
         <span class="hidden text-sm font-semibold text-leaf sm:inline">Review</span>

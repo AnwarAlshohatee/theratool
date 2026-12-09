@@ -43,6 +43,7 @@ exports.show = async (req, res) => {
     featured: activities,
     streaks: overview.streaks,
     totalSessions: overview.totalSessions,
+    completedSessions: overview.completedSessions,
     totalSeconds: overview.totalSeconds,
     lastSession: overview.sessions[0] || null,
     recent: overview.sessions.slice(0, 4),

@@ -24,10 +24,20 @@ app.set('views', path.join(__dirname, 'views'));
 // Date, duration and change formatting, and Lucide icons, for every view.
 Object.assign(app.locals, format, { icon });
 
+// scriptSrc adds 'wasm-unsafe-eval' so the browser may compile MediaPipe's WebAssembly.
+// It allows WebAssembly only: JavaScript eval() is still blocked.
 app.use(helmet({ strictTransportSecurity: production, contentSecurityPolicy: {
-  directives: { upgradeInsecureRequests: production ? [] : null }
+  directives: { upgradeInsecureRequests: production ? [] : null, scriptSrc: ["'self'", "'wasm-unsafe-eval'"] }
 } }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// MediaPipe's browser files, served from this app instead of a CDN, so they're always the
+// pinned version in package.json and work offline and on Render. The version is in the URL,
+// so browsers can cache the large .wasm file for a long time and still pick up an upgrade.
+const mediapipeDir = path.dirname(require.resolve('@mediapipe/tasks-vision'));
+const mediapipeVersion = require('./package.json').dependencies['@mediapipe/tasks-vision'];
+app.locals.mediapipePath = `/vendor/mediapipe-${mediapipeVersion}`;
+app.use(app.locals.mediapipePath, express.static(mediapipeDir, { maxAge: '30d', immutable: true }));
 app.use(express.urlencoded({ extended: false, limit: '8kb' }));
 app.use(express.json({ limit: '16kb' }));
 

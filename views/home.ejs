@@ -61,7 +61,7 @@
       <a href="/dashboard" class="link inline-flex items-center gap-1.5">Open your dashboard <%- icon('arrow-right', 'size-4') %></a>
     </div>
     <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <%- include('partials/ui/stat-card', { label: 'Sessions completed', value: totalSessions, iconName: 'circle-check' }) %>
+      <%- include('partials/ui/stat-card', { label: 'Sessions completed', value: completedSessions, iconName: 'circle-check' }) %>
       <%- include('partials/ui/stat-card', { label: 'Time practiced', value: formatDuration(totalSeconds), iconName: 'timer' }) %>
       <%- include('partials/ui/stat-card', { label: 'Longest streak', value: plural(streaks.longest, 'day'), iconName: 'trophy' }) %>
       <%- include('partials/ui/stat-card', {

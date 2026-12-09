@@ -4,6 +4,7 @@ const { byKind } = require('../config/activities');
 const checkin = require('../config/checkin');
 const reframe = require('../config/reframe');
 const { legacyTensionLabels } = require('../config/breathing');
+const { breathingInsights } = require('../services/insights');
 
 const labelOf = (options) => (value) => options.find((option) => option.value === value)?.label || value;
 
@@ -30,7 +31,9 @@ exports.show = async (req, res, next) => {
         unchanged: changes.filter((item) => item.change === 0).length
       },
       emotions: hasCheckIns ? emotionChanges(session.before.emotions, session.after.emotions) : null,
-      emotionLabel: labelOf(checkin.emotions)
+      emotionLabel: labelOf(checkin.emotions),
+      // Practice facts, camera summary, what was noticed, and suggestions for next time.
+      insights: breathingInsights(session, changes)
     });
   }
 

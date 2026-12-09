@@ -16,7 +16,7 @@
       <%- include('partials/ui/stat-card', { tone: 'white', label: 'Current streak', value: plural(streaks.current, 'day'), iconName: 'flame',
             note: streaks.practicedToday ? 'You practiced today' : streaks.current ? 'Practice today to keep it' : '' }) %>
       <%- include('partials/ui/stat-card', { tone: 'white', label: 'Longest streak', value: plural(streaks.longest, 'day'), iconName: 'trophy' }) %>
-      <%- include('partials/ui/stat-card', { tone: 'white', label: 'Sessions completed', value: totalSessions, iconName: 'circle-check' }) %>
+      <%- include('partials/ui/stat-card', { tone: 'white', label: 'Sessions completed', value: completedSessions, iconName: 'circle-check' }) %>
       <%- include('partials/ui/stat-card', { tone: 'white', label: 'Total practice time', value: formatDuration(totalSeconds), iconName: 'timer' }) %>
     </div>
   </div>

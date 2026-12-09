@@ -9,7 +9,10 @@
 %>
 
 <div class="bg-ivory">
-  <div class="container-page max-w-3xl pb-16 pt-8 md:pb-24 md:pt-12">
+  <%# The page is wide (max-w-6xl) so the breathing guide and camera fit side by side.
+      Everything else is kept to a narrower column (.max-w-3xl mx-auto) for easy reading. %>
+  <div class="container-page max-w-6xl pb-16 pt-8 md:pb-24 md:pt-12">
+    <div class="mx-auto max-w-3xl">
     <a href="/toolkit" class="inline-flex items-center gap-1.5 text-sm font-semibold text-leaf hover:underline">
       <%- icon('arrow-left', 'size-4') %> Back to toolkit
     </a>
@@ -18,23 +21,27 @@
       <span class="icon-chip size-12 bg-sand text-clay"><%- icon('wind', 'size-6') %></span>
       <div>
         <h1 class="text-3xl font-extrabold sm:text-4xl"><%= exercise.title %></h1>
-        <p class="mt-1 text-moss"><%= exercise.rounds %> rounds · <%= formatDuration(exercise.totalSeconds) %> of guided breathing</p>
+        <p class="mt-1 text-moss"><%= exercise.minRounds %> rounds · <%= formatDuration(exercise.minSeconds) %> to start, then continue as long as you like</p>
       </div>
     </header>
+    </div>
 
     <div id="practice" class="mt-8"
          data-url="<%= basePath %>"
          data-csrf="<%= csrfToken %>"
-         data-rounds="<%= exercise.rounds %>"
+         data-min-rounds="<%= exercise.minRounds %>"
+         data-max-seconds="<%= exercise.maxSeconds %>"
          data-seconds-per-round="<%= exercise.secondsPerRound %>"
          data-phases="<%= JSON.stringify(exercise.phases) %>"
+         data-ambience-volume="<%= exercise.ambience.startVolume %>"
+         data-pose-assets="<%= JSON.stringify({ bundleUrl: mediapipePath + '/vision_bundle.mjs', wasmUrl: mediapipePath + '/wasm', poseModelUrl: '/models/pose_landmarker_lite.task', faceModelUrl: '/models/face_landmarker.task' }) %>"
          data-measures="<%= JSON.stringify(checkin.measures) %>"
          data-emotions="<%= JSON.stringify(checkin.emotions) %>">
 
       <noscript><p class="card p-5">Turn on JavaScript to use the breathing activity.</p></noscript>
 
       <%# Step-by-step progress. breathing.js moves aria-current and marks finished steps. %>
-      <ol id="steps" aria-label="Activity progress" class="grid grid-cols-4 gap-2 sm:gap-3">
+      <ol id="steps" aria-label="Activity progress" class="mx-auto grid max-w-3xl grid-cols-4 gap-2 sm:gap-3">
         <% steps.forEach((step, index) => { %>
           <li data-step="<%= step.key %>" class="group" <% if (index === 0) { %>aria-current="step"<% } %>>
             <span class="block h-1.5 rounded-full bg-forest/15 transition-colors group-data-done:bg-leaf group-aria-[current=step]:bg-forest"></span>
@@ -46,63 +53,177 @@
         <% }) %>
       </ol>
 
-      <p id="practice-status" role="status" class="mt-6 flex items-start gap-2 rounded-xl bg-lime/70 px-4 py-3 font-medium" hidden></p>
+      <p id="practice-status" role="status" class="mx-auto mt-6 flex max-w-3xl items-start gap-2 rounded-xl bg-lime/70 px-4 py-3 font-medium" hidden></p>
 
-      <%# Step 1: check in before breathing. %>
-      <section id="before-step" aria-labelledby="before-title" class="mt-8">
-        <div class="card p-6 sm:p-8">
-          <h2 id="before-title" tabindex="-1" class="text-2xl sm:text-3xl">Before you begin</h2>
-          <p class="mt-3 text-moss">
-            Sit back or lie down. Rest a hand on your belly if it helps you feel your breathing.
-            Keep the pace comfortable, and stop anytime.
-          </p>
-          <ul class="mt-5 flex flex-wrap gap-2" aria-label="Breathing rhythm">
-            <% exercise.phases.forEach((phase) => { %>
-              <li class="rounded-full bg-ivory px-4 py-2 text-sm font-semibold"><%= phase.label %> · <%= phase.seconds %> sec</li>
-            <% }) %>
-          </ul>
-        </div>
-
-        <form id="before-form" novalidate class="card mt-6 px-4 py-6 sm:p-8">
-          <h3 class="text-xl">How are you feeling right now?</h3>
-          <p class="mt-1 text-sm text-moss">There are no right answers. Go with your first instinct.</p>
+      <%# Step 1: a quick check-in only. Setup (camera, sound) happens on the breathing screen. %>
+      <section id="before-step" aria-labelledby="before-title" class="mx-auto mt-8 max-w-3xl">
+        <form id="before-form" novalidate class="card px-4 py-6 sm:p-8">
+          <h2 id="before-title" tabindex="-1" class="text-2xl sm:text-3xl">Quick check-in</h2>
+          <p class="mt-2 text-moss">How are you feeling right now? There are no right answers. Go with your first instinct.</p>
           <div class="mt-8"><%- include('partials/checkin', { checkin, prefix: 'before' }) %></div>
           <button id="begin-button" type="submit" class="btn btn-primary mt-10 w-full sm:w-auto" disabled>
-            <%- icon('wind', 'size-5') %> Begin breathing
+            Continue to breathing <%- icon('arrow-right', 'size-5') %>
           </button>
         </form>
       </section>
 
-      <%# Step 2: the breathing guide. %>
-      <section id="timer-step" aria-labelledby="phase-label" class="card mt-8 px-6 py-10 text-center sm:py-12" hidden>
-        <p id="round-label" class="text-sm font-semibold uppercase tracking-[0.12em] text-moss"></p>
-        <ol id="round-dots" aria-hidden="true" class="mt-3 flex justify-center gap-1.5">
-          <% for (let round = 0; round < exercise.rounds; round++) { %>
-            <li class="size-2 rounded-full bg-forest/15 transition-colors data-current:bg-forest data-done:bg-leaf"></li>
-          <% } %>
-        </ol>
+      <%# Step 2: the breathing guide (left) and the optional camera (right).
+          lg:grid-cols-2 puts them side by side on wide screens; on phones they stack.
+          It opens in "setup" mode: get comfortable, check the camera, then press Start breathing.
+          Nothing is timed until that button is pressed. %>
+      <section id="timer-step" aria-labelledby="phase-label" class="card mt-8 grid gap-10 p-6 sm:p-8 lg:grid-cols-2 lg:items-start" hidden>
 
-        <h2 id="phase-label" tabindex="-1" aria-live="polite" class="mt-6 text-4xl font-extrabold sm:text-5xl"></h2>
-        <p id="phase-cue" class="mt-2 text-lg text-moss"></p>
+        <%# Left column: the breathing guide. %>
+        <div class="text-center">
+          <p id="round-label" class="text-sm font-semibold uppercase tracking-[0.12em] text-moss"></p>
+          <%# One dot per minimum round. Extra rounds are counted in the label instead. %>
+          <ol id="round-dots" aria-hidden="true" class="mt-3 flex justify-center gap-1.5">
+            <% for (let round = 0; round < exercise.minRounds; round++) { %>
+              <li class="size-2 rounded-full bg-forest/15 transition-colors data-current:bg-forest data-done:bg-leaf"></li>
+            <% } %>
+          </ol>
 
-        <div class="relative mx-auto mt-4 grid h-80 place-items-center sm:h-[26rem]">
-          <div id="breathing-orb" class="breathing-orb" aria-hidden="true"></div>
-          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-ivory">
-            <span id="phase-seconds" class="text-5xl font-extrabold tabular-nums sm:text-6xl"></span>
-            <span class="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-ivory/80">seconds</span>
+          <h2 id="phase-label" tabindex="-1" aria-live="polite" class="mt-6 text-4xl font-extrabold sm:text-5xl"></h2>
+          <p id="phase-cue" class="mt-2 text-lg text-moss"></p>
+
+          <div class="relative mx-auto mt-4 grid h-80 place-items-center sm:h-[26rem]">
+            <div id="breathing-orb" class="breathing-orb" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-ivory">
+              <span id="phase-seconds" class="text-5xl font-extrabold tabular-nums sm:text-6xl"></span>
+              <span id="seconds-caption" class="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-ivory/80">seconds</span>
+            </div>
+          </div>
+
+          <%# Active practice time so far (paused time isn't counted). %>
+          <p class="text-sm font-semibold text-moss">Practice time <span id="active-time" class="tabular-nums">0:00</span></p>
+          <%# Posture and breathing tips from the camera (breathing-feedback.js). aria-live="polite"
+              lets screen readers read each tip without interrupting. Hidden when there's no tip. %>
+          <p id="coach-message" aria-live="polite" class="mx-auto mt-3 max-w-md rounded-xl px-4 py-2.5 font-semibold data-[tone=positive]:bg-lime data-[tone=tip]:bg-sand data-[tone=tip]:text-clay" hidden></p>
+          <%# Sound messages (e.g. couldn't play). role="status" makes screen readers announce changes. %>
+          <p id="audio-status" role="status" class="mt-2 text-sm text-moss" hidden></p>
+
+          <%# Setup: shown until Start breathing is pressed. %>
+          <div id="setup" class="mx-auto mt-6 max-w-md">
+            <ul class="flex flex-wrap justify-center gap-2" aria-label="Breathing rhythm">
+              <% exercise.phases.forEach((phase) => { %>
+                <li class="rounded-full bg-ivory px-4 py-2 text-sm font-semibold"><%= phase.label %> · <%= phase.seconds %> sec</li>
+              <% }) %>
+            </ul>
+
+            <%# Background sound is optional and on by default, starting quietly. %>
+            <label class="mt-5 flex items-start gap-3 rounded-xl bg-ivory p-4 text-left">
+              <input id="sound-toggle" type="checkbox" checked class="mt-1 size-5 accent-forest">
+              <span>
+                <span class="flex items-center gap-1.5 font-semibold"><%- icon('volume-2', 'size-5') %> Play soothing background sound</span>
+                <span class="block text-sm text-moss">It starts quietly. You can change the volume or mute it at any time.</span>
+              </span>
+            </label>
+            <%# loop: plays again from the start when it ends. preload="auto" downloads it while the client settles in. %>
+            <audio id="ambience-audio" src="<%= exercise.ambience.src %>" loop preload="auto"></audio>
+
+            <button id="start-button" type="button" class="btn btn-primary mt-6 w-full">
+              <%- icon('wind', 'size-5') %> Start breathing
+            </button>
+          </div>
+
+          <%# Shown once the minimum rounds are done: keep going or finish. breathing.js unhides it. %>
+          <div id="checkpoint" class="mx-auto mt-6 max-w-md rounded-xl bg-lime/70 p-5" hidden>
+            <p id="checkpoint-title" tabindex="-1" class="text-lg font-bold">You’ve finished <%= exercise.minRounds %> rounds.</p>
+            <p class="mt-1 text-moss">Keep breathing for as long as it feels good, or finish and reflect now.</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-3">
+              <button id="continue-button" type="button" class="btn btn-primary"><%- icon('wind', 'size-5') %> Continue breathing</button>
+              <button id="finish-button" type="button" class="btn btn-secondary">Finish and reflect <%- icon('arrow-right', 'size-5') %></button>
+            </div>
+          </div>
+
+          <div id="practice-controls" class="mt-6 flex flex-wrap justify-center gap-3" hidden>
+            <button id="pause-button" type="button" class="btn btn-secondary">
+              <%# Both icons are rendered here; breathing.js shows the one that matches the state. %>
+              <span id="pause-icon"><%- icon('pause', 'size-5') %></span>
+              <span id="resume-icon" hidden><%- icon('play', 'size-5') %></span>
+              <span id="pause-text">Pause</span>
+            </button>
+            <button id="stop-button" type="button" class="btn btn-secondary">
+              <%- icon('circle-stop', 'size-5') %> Stop and check in
+            </button>
+          </div>
+
+          <%# Background sound controls: shown while the sound is on (also at the checkpoint). %>
+          <div id="sound-controls" class="mx-auto mt-5 flex max-w-sm items-center gap-3" hidden>
+            <button id="mute-button" type="button" class="btn btn-secondary btn-sm shrink-0" aria-pressed="false">
+              <span id="mute-icon"><%- icon('volume-x', 'size-4') %></span>
+              <span id="unmute-icon" hidden><%- icon('volume-2', 'size-4') %></span>
+              <span id="mute-text">Mute</span>
+            </button>
+            <label class="flex flex-1 items-center gap-2 text-sm font-semibold text-moss">
+              Volume
+              <input id="volume-slider" type="range" min="0" max="100" step="1" class="w-full accent-forest">
+            </label>
           </div>
         </div>
 
-        <button id="stop-button" type="button" class="btn btn-secondary mt-2">
-          <%- icon('circle-stop', 'size-5') %> Stop activity
-        </button>
+        <%# Right column: the optional camera. Turning it on or off never affects the breathing timer. %>
+        <div id="camera-panel">
+          <h3 class="text-xl">Camera <span class="text-base font-semibold text-moss">· optional</span></h3>
+          <p class="mt-1 text-sm text-moss">Check your position and get gentle posture tips. The video stays on this device: nothing is recorded, uploaded, or saved.</p>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <%# Status indicator: data-tone (off/busy/on/warn) sets the dot colour. %>
+            <p id="camera-status" role="status" data-tone="off" class="group flex items-start gap-2 text-sm font-semibold text-moss">
+              <span class="mt-1.5 size-2.5 shrink-0 rounded-full bg-forest/25 group-data-[tone=on]:bg-leaf group-data-[tone=busy]:bg-terracotta group-data-[tone=warn]:bg-clay"></span>
+              <span id="camera-status-text">Camera off</span>
+            </p>
+            <button id="camera-button" type="button" class="btn btn-secondary btn-sm">
+              <span id="camera-on-icon"><%- icon('camera', 'size-4') %></span>
+              <span id="camera-off-icon" hidden><%- icon('camera-off', 'size-4') %></span>
+              <span id="camera-button-text">Turn on camera</span>
+            </button>
+          </div>
+
+          <%# Camera picker: breathing.js fills it in and shows it only when there's more than one
+              camera (front/back on a phone, built-in/USB on a computer). %>
+          <label id="camera-choice" class="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-moss" hidden>
+            Use camera
+            <select id="camera-select" class="min-w-0 flex-1 rounded-lg border border-forest/20 bg-white px-3 py-2 text-forest"></select>
+          </label>
+
+          <%# The frame starts 16:9; breathing.js changes it to the camera's real shape so nothing is cropped. %>
+          <div id="camera-frame" class="relative mt-4 aspect-video overflow-hidden rounded-xl bg-forest">
+            <%# Mirrored (-scale-x-100) so it feels like a mirror. The landmark overlay canvas
+                will go inside this same wrapper later, so it's mirrored the same way. %>
+            <div id="camera-preview" class="absolute inset-0 -scale-x-100" hidden>
+              <%# muted + playsinline are needed for iPhones to play a live stream inline. %>
+              <video id="camera-video" class="size-full object-cover" autoplay muted playsinline></video>
+              <%# Body landmarks are drawn here, exactly on top of the video (same box, same mirroring). %>
+              <canvas id="pose-canvas" class="pointer-events-none absolute inset-0 size-full" aria-hidden="true"></canvas>
+            </div>
+            <%# Framing guide during setup: aim to fit from your hands on your belly up to your head. %>
+            <div id="camera-guide" class="pointer-events-none absolute inset-x-[18%] inset-y-[6%] rounded-[2.5rem] border-2 border-dashed border-ivory/70" hidden></div>
+            <%# Placeholder while the camera is off. Outside the mirrored wrapper so the text reads normally. %>
+            <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-ivory/80">
+              <%- icon('camera', 'size-8') %>
+              <span class="text-sm font-semibold">Camera is off</span>
+            </div>
+          </div>
+
+          <%# Pose tracking messages: loading, "you're in view", or what to adjust. %>
+          <p id="pose-status" role="status" class="mt-3 rounded-lg bg-ivory px-3 py-2 text-sm font-semibold" hidden></p>
+
+          <ul class="mt-4 space-y-1.5 text-sm text-moss">
+            <li>Make sure your face and both shoulders are in view. Resting a hand on your belly helps you feel each breath.</li>
+            <li>Prop the device at about chest height, an arm’s length or more away.</li>
+            <li>Face a light source rather than a bright window behind you.</li>
+          </ul>
+        </div>
       </section>
 
       <%# Step 3: check in again. %>
-      <section id="after-step" aria-labelledby="after-title" class="mt-8" hidden>
+      <section id="after-step" aria-labelledby="after-title" class="mx-auto mt-8 max-w-3xl" hidden>
         <form id="after-form" novalidate class="card px-4 py-6 sm:p-8">
           <span class="icon-chip bg-lime text-forest"><%- icon('circle-check', 'size-5') %></span>
           <h2 id="after-title" tabindex="-1" class="mt-4 text-2xl sm:text-3xl">Well done. How do you feel now?</h2>
+          <%# breathing.js fills this in with the time and rounds just practiced. %>
+          <p id="practice-summary" class="mt-2 font-semibold"></p>
           <p class="mt-2 text-moss">Answer the same questions again so you can compare.</p>
           <div class="mt-8"><%- include('partials/checkin', { checkin, prefix: 'after' }) %></div>
           <button id="save-button" type="submit" class="btn btn-primary mt-10 w-full sm:w-auto">
@@ -112,10 +233,11 @@
       </section>
 
       <%# Step 4: results, filled in by breathing.js after the server saves the session. %>
-      <section id="results-step" aria-labelledby="results-title" class="mt-8" hidden>
+      <section id="results-step" aria-labelledby="results-title" class="mx-auto mt-8 max-w-3xl" hidden>
         <div class="card p-6 sm:p-8">
           <span class="icon-chip bg-lime text-forest"><%- icon('sprout', 'size-5') %></span>
           <h2 id="results-title" tabindex="-1" class="mt-4 text-2xl sm:text-3xl">Session saved</h2>
+          <p id="results-practice" class="mt-2 font-semibold"></p>
           <p class="mt-2 text-moss">Here's how your check-ins compare, on a scale of 0 to 10.</p>
 
           <ul id="results-list" role="list" class="mt-8 space-y-6"></ul>
@@ -132,16 +254,16 @@
           </div>
 
           <div class="mt-10 flex flex-wrap gap-3">
-            <a id="review-link" href="/dashboard" class="btn btn-primary">View session details <%- icon('arrow-right', 'size-5') %></a>
+            <a id="review-link" href="/dashboard" class="btn btn-primary">See full results and suggestions <%- icon('arrow-right', 'size-5') %></a>
             <a href="/dashboard" class="btn btn-secondary">Go to dashboard</a>
           </div>
         </div>
       </section>
 
-      <p id="practice-error" role="alert" class="mt-6 flex items-start gap-2 rounded-xl border border-clay/30 bg-sand px-4 py-3 font-medium text-clay" hidden></p>
+      <p id="practice-error" role="alert" class="mx-auto mt-6 flex max-w-3xl items-start gap-2 rounded-xl border border-clay/30 bg-sand px-4 py-3 font-medium text-clay" hidden></p>
     </div>
 
-    <p class="mt-10 text-sm text-moss">
+    <p class="mx-auto mt-10 max-w-3xl text-sm text-moss">
       Based on the
       <a class="link font-medium" href="https://www.therapistaid.com/therapy-worksheet/deep-breathing-worksheet">Deep Breathing worksheet from Therapist Aid</a>.
     </p>
@@ -149,5 +271,9 @@
 </div>
 
 <script src="/js/checkin.js" defer></script>
+<script src="/js/breathing-ambience.js" defer></script>
+<script src="/js/breathing-camera.js" defer></script>
+<script src="/js/breathing-pose.js" defer></script>
+<script src="/js/breathing-feedback.js" defer></script>
 <script src="/js/breathing.js" defer></script>
 <%- include('partials/foot') %>

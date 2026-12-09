@@ -11,6 +11,11 @@ const sources = [
   { kind: 'reframe', Model: ReframeSession }
 ];
 
+// Matches every record that counts as finished: new 'completed' ones, plus older
+// records and reframe sessions, which have no status field at all.
+// ($ne also matches documents where the field is missing.)
+const countsAsCompleted = { status: { $ne: 'incomplete' } };
+
 // The fields every session list needs, in one shape regardless of activity.
 function summarize(kind, doc) {
   const activity = byKind[kind];
@@ -21,26 +26,32 @@ function summarize(kind, doc) {
     icon: activity.icon,
     completedAt: doc.completedAt,
     durationSeconds: doc.durationSeconds,
+    incomplete: doc.status === 'incomplete',
     reviewUrl: `/sessions/${kind}/${doc._id}`
   };
 }
 
 async function allSummaries(userId) {
   const lists = await Promise.all(sources.map(({ kind, Model }) =>
-    Model.find({ user: userId }, { completedAt: 1, durationSeconds: 1 }).sort({ completedAt: -1 }).lean()
+    Model.find({ user: userId }, { completedAt: 1, durationSeconds: 1, status: 1 }).sort({ completedAt: -1 }).lean()
       .then((docs) => docs.map((doc) => summarize(kind, doc)))
   ));
   return lists.flat().sort((a, b) => b.completedAt - a.completedAt);
 }
 
 // Streaks, totals and recent activity: what the home page and dashboard both show.
+// - sessions / totalSessions: everything saved, so incomplete practice still shows in history.
+// - completedSessions and streaks: only finished sessions.
+// - totalSeconds: all real practice time, incomplete included (that time was still practiced).
 async function progressOverview(userId, timeZone) {
   const sessions = await allSummaries(userId);
+  const completed = sessions.filter((session) => !session.incomplete);
   return {
     sessions,
     totalSessions: sessions.length,
+    completedSessions: completed.length,
     totalSeconds: sessions.reduce((sum, session) => sum + session.durationSeconds, 0),
-    streaks: computeStreaks(sessions.map((session) => session.completedAt), timeZone)
+    streaks: computeStreaks(completed.map((session) => session.completedAt), timeZone)
   };
 }
 
@@ -71,10 +82,10 @@ async function findSession(userId, kind, id) {
   return source.Model.findOne({ _id: id, user: userId }).lean();
 }
 
-// How many times the user has completed each activity, keyed by kind.
+// How many times the user has completed each activity, keyed by kind (incomplete ones left out).
 async function countsByKind(userId) {
   const counts = await Promise.all(sources.map(({ kind, Model }) =>
-    Model.countDocuments({ user: userId }).then((count) => [kind, count])));
+    Model.countDocuments({ user: userId, ...countsAsCompleted }).then((count) => [kind, count])));
   return Object.fromEntries(counts);
 }
 
