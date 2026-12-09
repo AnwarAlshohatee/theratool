@@ -3,6 +3,8 @@
 TheraTool is a web app for practising short therapeutic activities and seeing how they help over time.
 Users create an account, check in on how they feel, complete an activity, check in again, and track their progress on a dashboard.
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-TheraTool-536C60?style=for-the-badge&logo=render&logoColor=white)](https://theratool.onrender.com)
+
 **Activities**
 
 - **Deep Breathing**: a guided 4-4-6 breathing exercise (breathe in 4 s, hold 4 s, breathe out 6 s) with optional background sound and optional camera-based posture and breathing tips.
@@ -157,16 +159,6 @@ To try the full flow by hand, run `npm run dev`, then:
 - Change the volume and mute.
 
 Check the dashboard and streak after each one.
-
-## Deployment (Render)
-
-- **Build command:** `npm install`
-- **Start command:** `npm start`
-- **Environment variables:** `MONGODB_URI`, `SESSION_SECRET` and `NODE_ENV=production`. Render sets `PORT` itself.
-- **Health check:** `/health` returns `ok` when the database is connected.
-- **MediaPipe files** come from the installed package at `/vendor/mediapipe-1.3.0/` and are cached by browsers for 30 days. The model files come from `public/models/`. Nothing is loaded from a CDN.
-- **Security policy:** it allows `'wasm-unsafe-eval'` so the browser can run MediaPipe's WebAssembly. JavaScript `eval()` stays blocked.
-- **Download size:** the camera features download about 25 MB the first time they are turned on. They are cached after that.
 
 ## Credits
 
