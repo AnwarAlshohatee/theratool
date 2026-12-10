@@ -13,6 +13,14 @@ Therapy does not end when a session is over. Clients are often encouraged to pra
 
 TheraTool aims to make these activities more accessible, engaging, and easier to follow while providing clients with a centralized place to reflect on their progress.
 
+## Screenshots
+
+### Toolbox
+![TheraTool Toolbox](./screenshots/toolbox.PNG)
+
+### Guided Breathing Exercise
+![Guided Breathing Exercise](./screenshots/breathingexcer.PNG)
+
 ## Features
 
 ### User Accounts
