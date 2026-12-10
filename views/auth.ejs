@@ -7,8 +7,9 @@
   <p class="error" role="alert"><%= error %></p>
 <% } %>
 
+<%# form on the left, picture on the right (the picture only shows on login, not sign up) %>
+<div class="login-layout">
 <form action="/<%= mode %>" method="post">
-  <%# The server checks this hidden value to make sure the form came from this app. %>
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <% if (signup) { %>
     <div class="field">
@@ -27,4 +28,8 @@
   </div>
   <button type="submit"><%= signup ? 'Sign up' : 'Log in' %></button>
 </form>
+<% if (!signup) { %>
+  <div class="login-picture" role="img" aria-label="Wildflowers in a meadow in front of a forest"></div>
+<% } %>
+</div>
 <%- include('partials/foot') %>

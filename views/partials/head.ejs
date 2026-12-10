@@ -13,7 +13,7 @@
     <nav aria-label="Main navigation">
       <% if (user) { %>
         <a href="/" <% if (currentPath === '/') { %>aria-current="page"<% } %>>Home</a>
-        <a href="/activities" <% if (currentPath === '/activities') { %>aria-current="page"<% } %>>Activities</a>
+        <a href="/activities" <% if (currentPath === '/activities') { %>aria-current="page"<% } %>>Toolbox</a>
         <a href="/dashboard" <% if (currentPath === '/dashboard') { %>aria-current="page"<% } %>>Dashboard</a>
         <form action="/logout" method="post">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">

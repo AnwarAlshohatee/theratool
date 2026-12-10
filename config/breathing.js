@@ -6,11 +6,14 @@ const phases = [
 ];
 
 // A round is one inhale, one hold, and one exhale.
-const rounds = 9;
+const rounds = 3;
 const secondsPerRound = phases.reduce((total, phase) => total + phase.seconds, 0);
 const totalSeconds = rounds * secondsPerRound;
 
+// Tension is rated from 1 (very calm) to 10 (very tense).
+const maxTension = 10;
+
 module.exports = {
-  exercise: { slug: 'deep-breathing', title: 'Deep breathing', phases, rounds, secondsPerRound, totalSeconds },
-  tensionLabels: ['Very calm', 'Somewhat calm', 'Neutral', 'Somewhat tense', 'Very tense']
+  exercise: { urlPath: 'deep-breathing', title: 'Deep breathing', phases, rounds, secondsPerRound, totalSeconds },
+  maxTension
 };

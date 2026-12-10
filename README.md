@@ -29,15 +29,6 @@ TheraTool aims to make these activities more accessible, engaging, and easier to
 - Before-and-after tension ratings
 - Session history and progress tracking
 
-### Reframe (In Development)
-An interactive activity inspired by Cognitive Behavioral Therapy (CBT) that guides users through examining and reframing unhelpful thoughts.
-
-- Emotional check-ins
-- Identification of unhelpful thoughts
-- Recognition of thinking patterns
-- Evidence-based reflection
-- Development of balanced perspectives
-- Before-and-after emotional intensity ratings
 
 ### Dashboard
 - Activity completion history
@@ -54,20 +45,6 @@ An interactive activity inspired by Cognitive Behavioral Therapy (CBT) that guid
 | Authentication | Express Session, bcryptjs |
 | Version Control | Git, GitHub |
 | Deployment | Render |
-
-## Project Structure
-
-```text
-TheraTool/
-├── config/       # Activity configuration
-├── models/       # Database schemas and models
-├── public/       # Client-side JavaScript and CSS
-├── routes/       # Application routes and request handling
-├── views/        # EJS templates and reusable partials
-├── app.js        # Application entry point
-├── package.json  # Dependencies and scripts
-└── README.md
-```
 
 ## Getting Started
 
@@ -104,18 +81,6 @@ npm run dev
 5. Open the application at:
 
 http://localhost:3000
-
-## Future Improvements
-
-- Responsive interface using Tailwind CSS
-- Audio-guided breathing exercises
-- Microphone-based breathing detection
-- Additional interactive therapeutic activities
-- Reframe session storage and progress visualization
-- Client and therapist dashboards
-- Therapist-assigned activities
-- Consent-based sharing of client progress
-- Personalized activity recommendations
 
 ## Disclaimer
 

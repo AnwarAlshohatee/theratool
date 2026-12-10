@@ -1,8 +1,9 @@
 <%- include('partials/head') %>
 <h1>Welcome, <%= user.name %>.</h1>
+<img class="page-image" src="/imgs/homepage.jpg" alt="A meadow of yellow and white flowers below green mountains">
 <p>Practice activities and keep track of your progress.</p>
-<ul>
-  <li><a href="/activities">Browse activities</a></li>
-  <li><a href="/dashboard">View your dashboard</a></li>
-</ul>
+<div class="button-row">
+  <a class="button-link" href="/activities">Open your toolbox</a>
+  <a class="button-link" href="/dashboard">View your dashboard</a>
+</div>
 <%- include('partials/foot') %>

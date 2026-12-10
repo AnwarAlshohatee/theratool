@@ -17,12 +17,24 @@
       <li class="session-row">
         <h3><%= session.activity %></h3>
         <p><time datetime="<%= session.completedAt.toISOString() %>"><%= session.completedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) %></time> · <%= Math.floor(session.durationSeconds / 60) %>m <%= session.durationSeconds % 60 %>s</p>
-        <p>Before: <%= tensionLabels[session.tensionBefore - 1] %></p>
-        <p>After: <%= tensionLabels[session.tensionAfter - 1] %></p>
+        <%# Two bars: how tense they felt before and after. The bar width is the rating out of 10. %>
+        <div class="tension-chart">
+          <span class="bar-name">Before</span>
+          <span class="bar-track">
+            <span class="bar bar-before" style="width: <%= session.tensionBefore / maxTension * 100 %>%"></span>
+          </span>
+          <span class="bar-value"><%= session.tensionBefore %>/<%= maxTension %></span>
+
+          <span class="bar-name">After</span>
+          <span class="bar-track">
+            <span class="bar bar-after" style="width: <%= session.tensionAfter / maxTension * 100 %>%"></span>
+          </span>
+          <span class="bar-value"><%= session.tensionAfter %>/<%= maxTension %></span>
+        </div>
       </li>
     <% }) %>
   </ul>
 <% } %>
-<p><a href="/activities">Browse activities</a></p>
+<p><a class="button-link" href="/activities">Open your toolbox</a></p>
 <script src="/js/dashboard.js" defer></script>
 <%- include('partials/foot') %>

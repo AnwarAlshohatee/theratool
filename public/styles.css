@@ -1,4 +1,4 @@
-/* Keep pages readable on a phone and on a larger screen. */
+
 body {
   max-width: 720px;
   margin: 24px auto;
@@ -90,13 +90,38 @@ header strong {
   color: #274e41;
 }
 
+/* header: TheraTool name on the left, nav links on the right, on one line */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #c4d3c8;
+}
+
+/* the line now goes under the whole header, so the nav doesn't need its own */
 nav {
-  border-bottom-color: #c4d3c8;
+  border-bottom: none;
+}
+
+/* nav links: no underline, a clean simple font, and more space between them */
+nav {
+  gap: 8px;
 }
 
 nav a {
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.3px;
+}
+
+nav a:hover {
+  background-color: #edf3ee;
 }
 
 nav a[aria-current="page"] {
@@ -254,11 +279,129 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   }
 }
 
-/* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   .breathing-orb {
     transition: none !important;
     transform: none !important;
   }
+}
+/* The 1 to 10 tension question: put the numbers side by side and wrap on small screens. */
+.tension-hint {
+  margin: 0 0 8px;
+  color: #555;
+}
+
+.tension-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tension-scale label {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* The dashboard bar graph: a label, a grey track with a colored bar inside, then the number. */
+.tension-chart {
+  display: grid;
+  grid-template-columns: 60px 1fr 48px;
+  align-items: center;
+  gap: 6px 8px;
+  max-width: 420px;
+  margin-top: 8px;
+}
+
+.bar-track {
+  height: 14px;
+  background: #eee;
+  border-radius: 4px;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.bar-before {
+  background: #f47230;
+}
+
+.bar-after {
+  background: #257de0;
+}
+
+
+
+.page-image {
+  display: block;
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 12px 0 16px;
+}
+
+.activity-image {
+  height: 360px;
+}
+
+.button-link {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #356653;
+  color: #ffffff;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background-color: #274e41;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.login-layout {
+  display: flex;
+  gap: 24px;
+  min-height: 320px;   
+}
+
+.login-layout form {
+  flex: 1;
+}
+
+.login-picture {
+  flex: 1;
+  background-image: url('/imgs/loginpage.jpg');
+  background-size: cover;
+  background-position: center;
+  border-radius: 8px;
+}
+
+/* small screens: no room side by side, so hide the login picture */
+@media (max-width: 600px) {
+  .login-picture {
+    display: none;
+  }
+}
+
+.camera-option {
+  display: block;
+  margin: 12px 0;
+}
+
+/* camera preview: small, and flipped so it acts like a mirror */
+#camera-preview {
+  width: 200px;
+  border-radius: 8px;
+  transform: scaleX(-1);
 }

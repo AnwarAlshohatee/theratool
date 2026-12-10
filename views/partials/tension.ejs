@@ -1,10 +1,13 @@
-<%# Use the same five choices in the before and after check-ins. %>
+<%# Show the numbers 1 to 10 as a row of buttons. Used before and after the exercise. %>
 <fieldset class="tension-options">
   <legend>How tense do you feel right now?</legend>
-  <% tensionLabels.forEach((label, index) => { %>
-    <label>
-      <input type="radio" name="tension" value="<%= index + 1 %>" required>
-      <%= label %>
-    </label>
-  <% }) %>
+  <p class="tension-hint">1 = very calm, <%= maxTension %> = very tense</p>
+  <div class="tension-scale">
+    <% for (let number = 1; number <= maxTension; number++) { %>
+      <label>
+        <input type="radio" name="tension" value="<%= number %>" required>
+        <%= number %>
+      </label>
+    <% } %>
+  </div>
 </fieldset>

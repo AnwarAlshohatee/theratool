@@ -19,9 +19,14 @@ if (production) app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(helmet({ strictTransportSecurity: production, contentSecurityPolicy: {
-  directives: { upgradeInsecureRequests: production ? [] : null }
+  directives: { upgradeInsecureRequests: production ? [] : null, 
+    // let MediaPipe run its WebAssembly code (that's how the face/body models run fast in the browser)
+    scriptSrc: ["'self'", "'wasm-unsafe-eval'"]
+  }
 } }));
 app.use(express.static(path.join(__dirname, 'public')));
+// the MediaPipe library lives in node_modules, so this makes it reachable at /vendor/mediapipe
+app.use('/vendor/mediapipe', express.static(path.join(__dirname, 'node_modules/@mediapipe/tasks-vision')));
 app.use(express.urlencoded({ extended: false, limit: '8kb' }));
 app.use(express.json({ limit: '8kb' }));
 

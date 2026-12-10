@@ -1,17 +1,19 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const BreathingSession = require('../models/BreathingSession');
-const { exercise, tensionLabels } = require('../config/breathing');
+const { exercise, maxTension } = require('../config/breathing');
 
 const router = express.Router();
-const practiceUrl = '/activities/' + exercise.slug;
+const practiceUrl = '/activities/' + exercise.urlPath;
 
 
 const activities = [
   {
     title: exercise.title,
     description: 'Follow a breathing timer and rate your tension before and after.',
-    url: practiceUrl
+    url: practiceUrl,
+    image: '/imgs/breathingactivity.jpg',
+    imageAlt: 'Drawing of a person sitting cross-legged with eyes closed, breathing calmly'
   }
 ];
 
@@ -24,14 +26,19 @@ function requireLogin(req, res, next) {
 }
 
 function validRating(value) {
-  return Number.isInteger(value) && value >= 1 && value <= tensionLabels.length;
+  return Number.isInteger(value) && value >= 1 && value <= maxTension;
+}
+
+// a camera score has to be a whole number from 0 to 100
+function validPercent(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
 }
 
 
 router.get('/', requireLogin, (req, res) => res.render('home', { title: 'Home' }));
-router.get('/activities', requireLogin, (req, res) => res.render('activities', { title: 'Activities', activities }));
+router.get('/activities', requireLogin, (req, res) => res.render('activities', { title: 'Toolbox', activities }));
 router.get(practiceUrl, requireLogin, (req, res) => {
-  res.render('breathing', { title: exercise.title, exercise, tensionLabels, practiceUrl });
+  res.render('breathing', { title: exercise.title, exercise, maxTension, practiceUrl });
 });
 
 // Start the timer on the server and remember the first rating for this login.
@@ -58,8 +65,27 @@ router.post(practiceUrl + '/complete', requireLogin, async (req, res) => {
   if (!attempt || req.body.id !== attempt.id) {
     return res.status(409).json({ error: 'This attempt ended. Reload the page to start again.' });
   }
-  if (Date.now() - attempt.startedAt < exercise.totalSeconds * 1000) {
+  // how many rounds they did: 3 minimum, more if they picked "keep going"
+  // the 200 cap is just so nobody can send a silly number
+  const roundsDone = req.body.rounds;
+  if (!Number.isInteger(roundsDone) || roundsDone < exercise.rounds || roundsDone > 200) {
+    return res.status(400).json({ error: 'Finish the breathing timer before saving.' });
+  }
+
+  // double check with the server's own clock that enough time really passed for those rounds
+  const durationSeconds = roundsDone * exercise.secondsPerRound;
+  if (Date.now() - attempt.startedAt < durationSeconds * 1000) {
     return res.status(409).json({ error: 'Finish the breathing timer before saving.' });
+  } 
+
+  // camera scores are optional. only keep them if both look right, otherwise just skip them
+  const metrics = req.body.metrics;
+  let bodyMetrics;
+  if (metrics && validPercent(metrics.pucker) && validPercent(metrics.relaxedShoulders)) {
+    bodyMetrics = {
+      pucker: metrics.pucker,
+      relaxedShoulders: metrics.relaxedShoulders
+    };
   }
 
   // Use the attempt ID when saving so a double-click or retry cannot add it twice.
@@ -67,9 +93,10 @@ router.post(practiceUrl + '/complete', requireLogin, async (req, res) => {
     { _id: attempt.id, user: req.session.user.id },
     { $setOnInsert: {
       activity: exercise.title,
-      durationSeconds: exercise.totalSeconds,
+      durationSeconds,
       tensionBefore: attempt.tensionBefore,
       tensionAfter,
+      bodyMetrics,
       completedAt: new Date()
     } },
     { upsert: true, runValidators: true }
@@ -86,7 +113,7 @@ router.get('/dashboard', requireLogin, async (req, res) => {
     BreathingSession.find(filter).sort({ completedAt: -1 }).limit(10).lean()
   ]);
   res.render('dashboard', {
-    title: 'Dashboard', total, sessions, tensionLabels, saved: req.query.saved === '1'
+    title: 'Dashboard', total, sessions, maxTension, saved: req.query.saved === '1'
   });
 });
 

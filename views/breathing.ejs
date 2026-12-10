@@ -1,14 +1,15 @@
 
 <%- include('partials/head') %>
 
-<a href="/activities">All activities</a>
+<a href="/activities">Back to toolbox</a>
 
 <h1><%= exercise.title %></h1>
 
 <p>
   <%= exercise.rounds %> rounds ·
   <%= Math.floor(exercise.totalSeconds / 60) %> min
-  <%= exercise.totalSeconds % 60 %> sec
+  <%= exercise.totalSeconds % 60 %> sec,
+  then keep going if you like
 </p>
 
 <div id="practice"
@@ -22,7 +23,7 @@
     <p>Turn on JavaScript to use the breathing timer.</p>
   </noscript>
 
-  <!-- Step 1: Initial tension rating -->
+  
   <section id="before-step">
 
     <h2>Get comfortable</h2>
@@ -43,7 +44,13 @@
 
     <form id="before-form">
 
-      <%- include('partials/tension', { tensionLabels }) %>
+      <%- include('partials/tension', { maxTension }) %>
+
+      
+      <label class="camera-option">
+        <input type="checkbox" id="camera-checkbox">
+        Use my camera for breathing feedback (video stays on your device)
+      </label>
 
       <button id="begin-button" type="submit" disabled>
         Begin breathing
@@ -53,7 +60,7 @@
 
   </section>
 
-  <!-- Step 2: Interactive breathing activity -->
+ 
   <section id="timer-step" aria-label="Breathing timer" hidden>
 
     <p id="round-label"></p>
@@ -85,13 +92,36 @@
 
     </div>
 
+    <!-- camera stays hidden unless the camera is on -->
+    <div id="camera-area" hidden>
+      <video id="camera-preview" autoplay muted playsinline></video>
+      <p id="live-feedback"></p>
+    </div>
+
     <button id="stop-button" type="button">
       Stop
     </button>
 
   </section>
 
-  <!-- Step 3: Final tension rating -->
+  <section id="choice-step" hidden>
+
+    <h2 id="choice-title" tabindex="-1">
+      Nice work!
+    </h2>
+
+    <p id="choice-text"></p>
+
+    <button id="continue-button" type="button">
+      Keep going (<%= exercise.rounds %> more rounds)
+    </button>
+
+    <button id="finish-button" type="button">
+      I'm done
+    </button>
+
+  </section>
+
   <section id="after-step" hidden>
 
     <h2 id="after-title" tabindex="-1">
@@ -100,7 +130,7 @@
 
     <form id="after-form">
 
-      <%- include('partials/tension', { tensionLabels }) %>
+      <%- include('partials/tension', { maxTension }) %>
 
       <button type="submit">
         Save session
@@ -131,6 +161,6 @@
   </a>.
 </p>
 
-<script src="/js/breathing.js" defer></script>
+<script type="module" src="/js/breathing.js"></script>
 
 <%- include('partials/foot') %>

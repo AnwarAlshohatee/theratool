@@ -1,12 +1,13 @@
 <%- include('partials/head') %>
-<h1>Activities</h1>
+<h1>Toolbox</h1>
 <%# The same list can show more activities as they are added to the app. %>
 <ul class="entries">
   <% activities.forEach((activity) => { %>
     <li>
       <h2><%= activity.title %></h2>
+      <img class="page-image activity-image" src="<%= activity.image %>" alt="<%= activity.imageAlt %>">
       <p><%= activity.description %></p>
-      <a href="<%= activity.url %>">Start practice</a>
+      <a class="button-link" href="<%= activity.url %>">Start practice</a>
     </li>
   <% }) %>
 </ul>
